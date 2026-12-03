@@ -65,7 +65,7 @@
   function gstars(id) { return (S.games[id] || {}).stars || 0; }
   function stopLessonsDone(st) { return st.lessons.every(function (l) { return lstars(l) > 0; }); }
   function stopDone(st) { return storyDone(st.n) && stopLessonsDone(st) && gstars(st.game) > 0; }
-  function unlocked(n) { return n === 1 || S.set.open || stopLessonsDone(STOPS[n - 2]); }
+  function unlocked(n) { return true; } /* every stop is open (T.Chris, 3 Dec 2026) */
   function starsHtml(n) { return '<span class="stars">' + '★'.repeat(n) + '<span class="off">' + '★'.repeat(3 - n) + '</span></span>'; }
   function starsFor(pct) { return pct >= .9 ? 3 : pct >= .75 ? 2 : pct >= .5 ? 1 : 0; }
 
@@ -148,7 +148,7 @@
       '<a class="cta" href="' + ns[0] + '"><span class="e">' + ns[1] + '</span><span class="grow">' + esc(ns[2]) + '<small>' + esc(ns[3]) + '</small></span><span>▶</span></a></div>';
     o += '<div class="legend"><span class="r">solid green = real</span><span class="a">dashed amber = imagined now</span><span class="p">dashed red = imagined past</span><span class="c">violet = formal C1</span></div>';
     o += '<div class="mapwrap">' + mapSVG() + '</div>';
-    o += '<div class="card"><h2>How the journey works</h2><p>Each stop on the map has four steps: <b>read</b> the story chapter, <b>learn</b> the idea with its road picture, <b>practise</b>, then <b>play</b> the stop’s game to win its sticker. Finish the practice to open the next stop.</p>' +
+    o += '<div class="card"><h2>How the journey works</h2><p>Each stop on the map has four steps: <b>read</b> the story chapter, <b>learn</b> the idea with its road picture, <b>practise</b>, then <b>play</b> the stop’s game to win its sticker. Every stop is open, so you can follow the story in order or jump to the grammar you need.</p>' +
       '<div class="row"><a class="btn sec sm" href="#/lab">🧪 Tuk’s Workshop</a><a class="btn sec sm" href="#/guide">🧭 One-page guide</a><a class="btn sec sm" href="hub/">🕹️ The Hub</a></div></div>';
     app.innerHTML = o;
     $$('.map-node').forEach(function (g) { var go = function () { var n = +g.getAttribute('data-n'); if (unlocked(n)) location.hash = '#/stop/' + n; else toast('🔒 Finish the practice at stop ' + (n - 1) + ' first'); }; g.onclick = go; g.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
@@ -211,6 +211,7 @@
     var o = back('#/stop/' + L.stop, 'Stop ' + L.stop) + '<div class="card" id="lessonbody"><div class="row"><div class="grow"><div class="eyebrow">' + esc(L.nick) + ' · ' + L.cefr + ' · ' + esc(L.book) + '</div><h1>' + esc(L.title) + '</h1></div>' + listenBtn() + '</div>' +
       '<p class="idea">' + esc(L.idea) + '</p><div class="pattern">' + L.pattern.map(function (b) { return '<span class="' + (b[1] || 'n') + '">' + esc(b[0]) + '</span>'; }).join('') + '</div>';
     (VIZ[id] || []).forEach(function (v) { o += road(v[0], v[1]); });
+    if (TMK[id]) o += '<p><a class="btn sec sm" href="#/tmap/' + TMK[id] + '">🗺️ See this on the Tense Map</a></p>';
     o += '<div class="say">' + L.explain.map(function (p) { return p.indexOf('<table') === 0 ? '<div class="scroll">' + fmt(p) + '</div>' : '<p>' + fmt(p) + '</p>'; }).join('') + '</div>';
     o += '<h2 style="margin-top:14px">When do we use it?</h2><div class="uses">' + L.uses.map(function (u) { return '<div class="use"><b>' + esc(u[0]) + '</b>' + esc(u[1]) + '</div>'; }).join('') + '</div>';
     o += '<h2 style="margin-top:14px">What is really true?</h2><div class="truthbox">' + fmt(L.truth) + '</div>';
@@ -295,6 +296,7 @@
   R.lab = function () {
     setNav('lab');
     var o = '<div class="card"><div class="eyebrow">Tuk’s Workshop</div><h1>See how conditionals work</h1><p>Every tool here turns one idea into something you can see and move: roads, dials, stairs, bricks, pins and tickets.</p><div class="legend"><span class="r">real</span><span class="a">imagined now · one step back</span><span class="p">imagined past · two steps back</span><span class="c">connector</span></div></div><div class="grid">';
+    o += '<a class="tool" href="#/tmap"><span class="e">🗺️</span><h3>Tense Map</h3><small>Pick a conditional number. See its tenses, and the time you really mean.</small></a>';
     o += '<a class="tool" href="#/dials"><span class="e">🎛️</span><h3>Two Dials Machine</h3><small>Turn When? and Real? and watch one sentence change.</small></a>';
     o += '<a class="tool" href="#/tree"><span class="e">🌳</span><h3>Path Finder</h3><small>One decision tree for every conditional.</small><small>' + (S.games.TREE ? starsHtml(S.games.TREE.stars) : '') + '</small></a>';
     ['G11', 'G4', 'G6', 'G7', 'G2', 'G3', 'G8', 'G1', 'G9', 'G5', 'G10'].forEach(function (id) { var g = GAMES[id], un = !g.stop || unlocked(g.stop);
@@ -316,6 +318,8 @@
   }
   window.MM_gameDone = gameDone;
 
+  R.tmap = function (k) { setNav('lab'); S.usedMap = 1; save(); window.TenseMap.run(app, { back: back, fmt: fmt, esc: esc, sfx: sfx }, k); };
+  var TMK = { L1: '0', L2: '1', L4: '2', L5: '2', L7: '3', L9: 'm32' };
   R.dials = function () {
     setNav('lab'); S.usedDials = 1; save(); var ev = 0, t = 'future', re = 'real';
     function draw() {
@@ -325,7 +329,7 @@
         '<div class="dialrow"><b>When?</b>' + seg('t', t, [['past', 'Past'], ['now', 'Now / always'], ['future', 'Future']]) + '<b>Real?</b>' + seg('re', re, [['real', 'Real'], ['imag', 'Imagined']]) + '</div>' +
         '<div class="sentence">' + fmt(c[0]) + '</div><div class="row"><span class="pill">' + c[2] + '</span><span class="pill">' + (c[3] === 0 ? 'no step back' : c[3] === 1 ? 'one step back' : 'two steps back') + '</span></div>' +
         '<div class="truthbox" style="margin-top:10px">' + esc(c[1]) + '</div>' + road([{ l: 'IF', t: t === 'now' && re === 'real' ? 'always' : t, lane: lane }, { l: 'RESULT', t: t === 'now' && re === 'real' ? 'always' : t, lane: lane }]) +
-        '<div class="pager"><small>Event: ' + esc(d.name) + '</small><button class="btn sec" id="nx">Another event ↻</button></div></div>';
+        '<div class="pager"><small>Event: ' + esc(d.name) + '</small><a class="btn sec" href="#/tmap">🗺️ Tense Map</a><button class="btn sec" id="nx">Another event ↻</button></div></div>';
       $$('[data-seg] button').forEach(function (b) { b.onclick = function () { var n = b.parentNode.getAttribute('data-seg'); if (n === 't') t = b.getAttribute('data-v'); else re = b.getAttribute('data-v'); sfx('tap'); draw(); }; });
       $('#nx').onclick = function () { ev = (ev + 1) % window.DIALS.length; draw(); };
     }
@@ -434,11 +438,11 @@
       '<div class="row" style="margin-top:12px"><button class="btn" id="rep">📋 Copy my report</button><a class="btn sec" href="#/detours">🧹 Detours (' + S.faults.length + ')</a></div></div>';
     o += '<div class="card"><h2>Stickers</h2><div class="badges">' + STOPS.map(function (s) { return '<div class="badge' + (stopDone(s) ? '' : ' off') + '"><span class="e">' + s.sticker[0] + '</span>' + esc(s.sticker[1]) + '</div>'; }).join('') + '</div></div>';
     o += '<div class="card"><h2>Badges</h2><div class="badges">' + BADGES.map(function (b) { return '<div class="badge' + (S.badges[b[0]] ? '' : ' off') + '" title="' + esc(b[3]) + '"><span class="e">' + b[1] + '</span>' + b[2] + '<br><small>' + b[3] + '</small></div>'; }).join('') + '</div></div>';
-    o += '<div class="card"><h2>Settings</h2><p><label><input type="checkbox" id="so"' + (S.set.sound ? ' checked' : '') + '> Sound effects</label></p><p><label><input type="checkbox" id="op"' + (S.set.open ? ' checked' : '') + '> Open every stop now (for teachers and revision)</label></p><p><button class="btn sec sm" id="rs">Start again from zero</button></p></div>';
+    o += '<div class="card"><h2>Settings</h2><p><label><input type="checkbox" id="so"' + (S.set.sound ? ' checked' : '') + '> Sound effects</label></p><p><button class="btn sec sm" id="rs">Start again from zero</button></p></div>';
     app.innerHTML = o;
     $('#nmb').onclick = function () { S.name = $('#nm').value.trim(); save(); toast('Saved'); R.me(); };
     $('#rep').onclick = function () { copy(report()); };
-    $('#so').onchange = function () { S.set.sound = this.checked; save(); }; $('#op').onchange = function () { S.set.open = this.checked; save(); };
+    $('#so').onchange = function () { S.set.sound = this.checked; save(); };
     $('#rs').onclick = function () { if (this.getAttribute('data-sure')) { localStorage.removeItem(KEY); load(); applyTheme(); chips(); location.hash = '#/'; R.home(); } else { this.setAttribute('data-sure', 1); this.textContent = 'Tap again to delete all progress'; } };
   };
 

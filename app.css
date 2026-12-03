@@ -130,6 +130,12 @@ table.stairs{border-collapse:separate;border-spacing:6px;width:100%;margin:6px 0
 table.stairs th{font-size:.82rem} table.stairs td{padding:6px;border-radius:10px;background:var(--soft)}
 .viz{background:var(--soft);border:2px solid var(--line);border-radius:14px;padding:6px;margin:10px 0}
 .viz svg{display:block;width:100%;height:auto}
+.tm-pick{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tm-pick button{border:2.5px solid var(--line);background:var(--soft);color:var(--ink);border-radius:14px;padding:8px 14px;font:800 1.05rem "Baloo 2",sans-serif;min-height:44px;min-width:48px;cursor:pointer}
+.tm-pick button.on{background:var(--conn);border-color:var(--conn);color:var(--card)}
+.tm-two{display:grid;grid-template-columns:1fr;gap:6px 16px;margin-top:8px}
+.tm-two h3{margin:8px 0 0}
+@media (min-width:900px){.tm-two{grid-template-columns:1fr 1fr}}
 .viz .cap{font-size:.86rem;color:var(--mute);text-align:center;padding:0 6px 4px}
 
 /* quiz */

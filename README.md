@@ -32,6 +32,7 @@ Progress is saved on the device only (`localStorage` key `mapofmaybe.v1`). "Copy
 ```
 index.html, app.css, app.js   the shell and engine (no content inside)
 lab.js                        the Workshop game engines
+tensemap.js                   the Tense Map (tense grid + two timelines, by conditional number)
 speech.js                     turns lesson and story text into read-aloud text
 data/lessons.js               stops and the 13 lessons with their questions
 data/games.js                 Workshop games, Two Dials data, decision tree
