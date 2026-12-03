@@ -11,6 +11,7 @@ const KEY = 'mapofmaybe.v1';
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 1200, height: 900 } });
+  const noLogin = c => c.route('**/config.js*', r => r.fulfill({ contentType: 'text/javascript', body: "window.MM_API='';" })); await noLogin(ctx); /* the flow runs without the login screen; tools/auth-test.js covers accounts */
   const p = await ctx.newPage();
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   const go = async h => { await p.goto(URL + h); await p.waitForTimeout(120); };
@@ -55,7 +56,7 @@ const KEY = 'mapofmaybe.v1';
   for (const w of WRITING) { await go('#/write/' + w.id); await p.fill('#wt', w.model); await p.click('#wr'); txt = await p.innerText('#wo'); if (!/found nothing/.test(txt)) fail('radar flags model ' + w.id + ': ' + txt); }
   await p.fill('#wt', 'If it will rain tomorrow we will stay home and I wish I have a tent. Unless you don’t hurry, we will be late. If I would have known, I would have went.'); await p.click('#wr'); txt = await p.innerText('#wo'); if (!/[3-9] things to check/.test(txt)) fail('radar missed errors: ' + txt.slice(0, 100)); await shot('write');
   for (const r of ['guide', 'me', 'lab', 'tests', 'story', 'detours', 'stop/4', '']) { await go('#/' + r); await shot('v-' + (r.replace('/', '-') || 'home-done')); }
-  const m = await b.newContext({ viewport: { width: 390, height: 800 }, colorScheme: 'dark', storageState: await ctx.storageState() }); const q = await m.newPage(); q.on('pageerror', e => errs.push(String(e)));
+  const m = await b.newContext({ viewport: { width: 390, height: 800 }, colorScheme: 'dark', storageState: await ctx.storageState() }); await noLogin(m); const q = await m.newPage(); q.on('pageerror', e => errs.push(String(e)));
   for (const r of ['', 'stop/4', 'story/6/0', 'lesson/L5', 'lesson/L9', 'quiz/L3', 'lab', 'game/G4', 'game/G6', 'game/G7', 'game/G3', 'dials', 'tree', 'guide', 'tests', 'me', 'write/W3']) { await q.goto(URL + '#/' + r); await q.waitForTimeout(150); const ov = await q.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); if (ov > 1) fail('overflow ' + ov + 'px at ' + r); if (['', 'lesson/L5', 'game/G4', 'game/G6', 'story/6/0', 'guide'].includes(r)) await q.screenshot({ path: OUT + '/m-' + (r.replace(/\//g, '-') || 'home') + '.png', fullPage: r !== '' }); }
   await b.close();
   console.log('page errors:', errs.length, errs.slice(0, 5)); console.log(fails ? fails + ' FAILS' : 'ALL OK'); process.exit(fails || errs.length ? 1 : 0);
