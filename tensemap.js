@@ -371,7 +371,7 @@
         if (mi >= 0) {
           app.querySelector('#tm-quit').onclick = function () { mi = -1; msg = ''; draw(); };
           app.querySelector('#tm-check').onclick = function () {
-            if (d.k === MISSIONS[mi][1]) { H.sfx('good'); if (!solved[mi]) { solved[mi] = 1; H.xp(5); } msg = '✅ Yes: ' + d.ro.name + '. ' + (Object.keys(solved).length === MISSIONS.length ? 'All missions done!' : 'Tap Missions for the next one.'); if (Object.keys(solved).length === MISSIONS.length && H.done) H.done(); }
+            if (d.k === MISSIONS[mi][1]) { H.sfx('good'); if (!solved[mi]) { solved[mi] = 1; H.xp(5, MISSIONS[mi][1]); } msg = '✅ Yes: ' + d.ro.name + '. ' + (Object.keys(solved).length === MISSIONS.length ? 'All missions done!' : 'Tap Missions for the next one.'); if (Object.keys(solved).length === MISSIONS.length && H.done) H.done(); }
             else { H.sfx('bad'); var t = MISSIONS[mi][1].split('-'); var wm = t[0] === 'W' || t[0] === 'O'; msg = '✗ Not yet. ' + (wm ? (!d.wish || d.k.charAt(0) !== t[0] ? 'Check the Starter: this one does not begin with “if”' + (t[0] === 'O' ? ' alone.' : '.') : 'Check WHEN the wish is about.') : d.wish ? 'This one needs both halves. Set the Starter to If.' : t[0] !== s.re ? 'Is it real, or only imagined?' : t[1] !== s.it ? 'Check WHEN the IF half is.' : 'Check WHEN the RESULT is.'); }
             draw();
           };

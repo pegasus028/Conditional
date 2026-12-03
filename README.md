@@ -57,7 +57,7 @@ tools/                        checks and the recording script
 
 ## Accounts and the Google Sheet
 
-When `config.js` holds the backend address, the app opens on a login screen: a new student creates an account with an English nickname and a password, and logs in with the same two later, on any device. Progress is saved on the device and copied to the Sheet "Map of Maybe · student progress" (one row per student: last seen, XP, stars, stickers). Passwords are never stored: the Sheet holds only a scrambled form. To reset a forgotten password, clear that student's `passhash` cell; the next password they log in with becomes the new one. After changing `apps-script/Code.gs`, deploy a new version of the same web app. Check with `node tools/auth-test.js` (pretend backend).
+When `config.js` holds the backend address, the app opens on a login screen: a new student creates an account with an English nickname and a password, and logs in with the same two later, on any device. Progress is saved on the device and copied to the Sheet "Map of Maybe · student progress" (one row per student: last seen, XP, stars, stickers). Passwords are never stored: the Sheet holds only a scrambled form. To reset a forgotten password, clear that student's `passhash` cell; the next password they log in with becomes the new one. After changing `apps-script/Code.gs`, deploy a new version of the same web app. Check with `node tools/auth-test.js` (pretend backend). `node tools/rules-test.js` checks the XP rules, test marking and two-device sync the same way.
 
 ## Read-aloud
 

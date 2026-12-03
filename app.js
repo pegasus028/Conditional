@@ -16,22 +16,34 @@
   var today = function () { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
 
   /* ───────── state ───────── */
-  var DEF = { xp: 0, name: '', pages: {}, taps: {}, lessons: {}, read: {}, games: {}, tests: {}, faults: [], badges: {}, streak: { last: '', n: 0 }, set: { sound: true, open: false, theme: '' }, mf: { m: [0, 0], f: [0, 0] }, write: {}, combo: 0 };
+  var DEF = { xp: 0, name: '', pages: {}, taps: {}, lessons: {}, read: {}, games: {}, tests: {}, faults: [], badges: {}, streak: { last: '', n: 0 }, set: { sound: true, open: false, theme: '' }, mf: { m: [0, 0], f: [0, 0] }, write: {}, combo: 0, got: {} };
   var S;
   function load() { try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; } S = S || {}; for (var k in DEF) if (S[k] === undefined) S[k] = JSON.parse(JSON.stringify(DEF[k])); }
   function save() { S.upd = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} chips(); queueSync(); }
   /* ── accounts: progress is kept on the device and copied to T.Chris's Google Sheet ── */
-  var syncT = null, syncDirty = false;
+  var syncT = null, syncDirty = false, pulling = false;
   function post(o) { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }); }
   function syncBody() { return { a: 'save', nick: USER.nick, token: USER.token, xp: S.xp, stars: totalStars(), stickers: window.STOPS.filter(stopDone).length, state: JSON.stringify(S) }; }
   function queueSync() { if (!USER || !USER.token) return; syncDirty = true; clearTimeout(syncT); syncT = setTimeout(flushSync, 4000); }
   function flushSync(beacon) {
-    if (!USER || !USER.token || !syncDirty) return; clearTimeout(syncT); syncDirty = false;
+    if (!USER || !USER.token || !syncDirty || pulling) return; clearTimeout(syncT); syncDirty = false;
     if (beacon === true && navigator.sendBeacon) { navigator.sendBeacon(API, JSON.stringify(syncBody())); return; }
     post(syncBody()).catch(function () { syncDirty = true; });
   }
+  /* pull: ask the Sheet for newer progress (another device) before this device saves over it */
+  function pull() {
+    if (!USER || !USER.token || pulling || syncDirty) return; pulling = true; var u0 = S.upd || 0;
+    var end = function () { pulling = false; if (syncDirty) queueSync(); };
+    post({ a: 'load', nick: USER.nick, token: USER.token }).then(function (r) {
+      if (r && r.ok && r.state) { var sv = null; try { sv = JSON.parse(r.state); } catch (e) {}
+        if (sv && (sv.upd || 0) > u0) { S = sv; fillDef(); S.name = USER.name; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} syncDirty = false; clearTimeout(syncT); applyTheme(); chips();
+          var h0 = location.hash.replace(/^#\/?/, '').split('/')[0]; if (['', 'home', 'stop', 'me', 'tests', 'lab'].indexOf(h0) >= 0) route(); } }
+      else if (r && r.error === 'auth') { localStorage.removeItem(UKEY); location.reload(); return; }
+      end();
+    }).catch(end);
+  }
   window.addEventListener('pagehide', function () { flushSync(true); });
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushSync(true); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushSync(true); else pull(); });
   function sha(s) { return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }); }
   function fillDef() { for (var k in DEF) if (S[k] === undefined) S[k] = JSON.parse(JSON.stringify(DEF[k])); }
   function enter(u, serverState, adopt) {
@@ -78,6 +90,8 @@
   function totalStars() { var n = 0, k; for (k in S.lessons) n += S.lessons[k].stars || 0; for (k in S.games) n += S.games[k].stars || 0; return n; }
   function chips() { $('#c-xp').textContent = S.xp; $('#c-stars').textContent = totalStars(); $('#c-streak').textContent = S.streak.n; $('#b-sound').textContent = S.set.sound ? '🔔' : '🔕'; }
   function addXP(n) { var before = rank(); S.xp += n; if (rank() > before) { toast('🎉 New rank: ' + RANKS[rank()][1]); confetti(); } save(); }
+  /* full XP the first time something is done; a small amount for doing it again */
+  function xpOnce(key, n, again) { if (S.got[key]) { if (again) addXP(again); return; } S.got[key] = 1; addXP(n); }
   function touchStreak() { var t = today(); if (S.streak.last === t) return; var y = new Date(); y.setDate(y.getDate() - 1); var ys = y.getFullYear() + '-' + ('0' + (y.getMonth() + 1)).slice(-2) + '-' + ('0' + y.getDate()).slice(-2); S.streak.n = S.streak.last === ys ? S.streak.n + 1 : 1; S.streak.last = t; save(); }
 
   /* ───────── toast, confetti, sounds ───────── */
@@ -317,10 +331,10 @@
     function lock() { $$('.opt').forEach(function (b) { b.disabled = true; }); var ti = $('#ti'); if (ti) { ti.disabled = true; $('#tf button').disabled = true; } $('#next').hidden = false; $('#next').focus(); }
     function answer(ok, btn, given) {
       var it = items[i], fb = $('#fb'), key = it.t === 'mc' ? it.o[0] : it.acc[0];
-      if (test) { res.push({ it: it, ok: ok, given: given }); mf[it.k][1]++; if (ok) { score++; mf[it.k][0]++; } if (btn) btn.classList.add('good'); lock(); fb.innerHTML = '<div class="fb hint">Answer saved. You will see the results at the end.</div>'; return; }
+      if (test) { res.push({ it: it, ok: ok, given: given }); mf[it.k][1]++; if (ok) { score++; mf[it.k][0]++; } if (btn) btn.classList.add('sel'); lock(); fb.innerHTML = '<div class="fb hint">Answer saved. You will see the results at the end.</div>'; return; }
       tries++; var cb = S.combo;
       if (ok) { var pts = tries === 1 ? 1 : .5; score += pts; mf[it.k][1]++; if (tries === 1) mf[it.k][0]++; S.combo = tries === 1 ? S.combo + 1 : 0; S.bestCombo = Math.max(S.bestCombo || 0, S.combo);
-        if (btn) btn.classList.add('good'); fb.innerHTML = '<div class="fb good">✓ ' + (tries === 1 ? 'Right! ' : 'Got it. ') + esc(it.w) + '</div>'; sfx('good'); addXP(tries === 1 ? (S.combo >= 3 ? 12 : 10) : 4);
+        if (btn) btn.classList.add('good'); fb.innerHTML = '<div class="fb good">✓ ' + (tries === 1 ? 'Right! ' : 'Got it. ') + esc(it.w) + '</div>'; sfx('good'); xpOnce(it._id || it.q, tries === 1 ? (S.combo >= 3 ? 12 : 10) : 4, 2);
         if (cfg.onItem) cfg.onItem(it, tries === 1); lock(); }
       else if (tries === 1) { S.combo = 0; if (btn) { btn.classList.add('bad'); btn.disabled = true; } fb.innerHTML = '<div class="fb hint">💡 Not yet. ' + esc(it.h || 'Look again at the time and the road.') + ' Try once more.</div>'; sfx('bad'); var ti = $('#ti'); if (ti) ti.select(); }
       else { mf[it.k][1]++; if (btn) btn.classList.add('bad'); $$('.opt').forEach(function (b) { if (+b.getAttribute('data-k') === 0) b.classList.add('good'); }); fb.innerHTML = '<div class="fb bad">The answer is <b>' + esc(key) + '</b>. ' + esc(it.w) + '</div>'; sfx('bad'); if (cfg.onItem) cfg.onItem(it, false); lock(); }
@@ -342,7 +356,7 @@
       onDone: function (r) { var st = starsFor(r.score / r.total), prev = S.lessons[id] || { stars: 0, best: 0 }; addMF(r.mf);
         if (st > prev.stars) addXP((st - prev.stars) * 15); S.lessons[id] = { stars: Math.max(prev.stars, st), best: Math.max(prev.best, r.score), last: today() }; save(); checkBadges(); if (st >= 2) { confetti(); sfx('star'); }
         var stp = STOPS[L.stop - 1], nextL = stp.lessons[stp.lessons.indexOf(id) + 1];
-        app.innerHTML = resultCard(L.nick, r.score, r.total, st, '<p>Meaning: ' + r.mf.m[0] + ' / ' + r.mf.m[1] + ' first try · Form: ' + r.mf.f[0] + ' / ' + r.mf.f[1] + ' first try</p>' + (st ? '' : '<p class="mute">You need one star (half marks) to open the next step. Read the lesson again, then try once more.</p>'),
+        app.innerHTML = resultCard(L.nick, r.score, r.total, st, '<p>Meaning: ' + r.mf.m[0] + ' / ' + r.mf.m[1] + ' first try · Form: ' + r.mf.f[0] + ' / ' + r.mf.f[1] + ' first try</p>' + (st ? '' : '<p class="mute">Half marks earns the first star. Read the lesson again, then try once more.</p>'),
           '<a class="btn sec" href="#/quiz/' + id + '">Try again</a><a class="btn sec" href="#/lesson/' + id + '">Lesson</a>' + (st ? (nextL ? '<a class="btn" href="#/lesson/' + nextL + '">Next lesson →</a>' : '<a class="btn gold" href="#/game/' + stp.game + '">Play ' + esc(GAMES[stp.game].title) + ' ' + GAMES[stp.game].e + '</a>') : '') + (L.stop < 10 ? '<a class="btn" id="nextch" href="#/story/' + (L.stop + 1) + '/0">Next Chapter 📖</a>' : '')); } });
   };
 
@@ -368,18 +382,18 @@
     setNav('lab'); var g = GAMES[id]; if (!g) return R.lab(); if (g.stop && !unlocked(g.stop)) { toast('🔒 Opens at stop ' + g.stop); return R.lab(); }
     var bk = g.stop ? '#/stop/' + g.stop : '#/lab'; touchStreak();
     app.innerHTML = back(bk, g.stop ? 'Stop ' + g.stop : 'Workshop') + '<div class="card"><div class="eyebrow">' + esc(g.tool) + '</div><h1>' + g.e + ' ' + esc(g.title) + '</h1><p>' + esc(g.intro) + '</p><div id="stage"></div></div>';
-    window.Lab.run(g, $('#stage'), { sfx: sfx, esc: esc, fmt: fmt, shuffle: shuffle, road: road, xp: addXP }, function (r) { gameDone(id, g.title, r, bk); });
+    window.Lab.run(g, $('#stage'), { sfx: sfx, esc: esc, fmt: fmt, shuffle: shuffle, road: road, xp: function (n) { addXP(S.games[id] ? Math.max(1, Math.round(n / 4)) : n); } }, function (r) { gameDone(id, g.title, r, bk); });
   };
   function gameDone(id, title, r, bk) {
     var st = r.correct / r.total >= 1 ? 3 : r.correct / r.total >= .8 ? 2 : r.correct / r.total >= .6 ? 1 : 0, prev = S.games[id] || { stars: 0, best: 0 };
     if (st > prev.stars) addXP((st - prev.stars) * 15); S.games[id] = { stars: Math.max(prev.stars, st), best: Math.max(prev.best, r.correct) }; save();
     var stp = GAMES[id] && GAMES[id].stop ? STOPS[GAMES[id].stop - 1] : null, won = stp && stopDone(stp); checkBadges(); if (st >= 2) { confetti(); sfx('star'); }
     app.innerHTML = resultCard(title, r.correct, r.total, st, (won ? '<p class="big">' + stp.sticker[0] + ' Sticker won: <b>' + esc(stp.sticker[1]) + '</b></p>' : stp && st ? '<p class="mute">Finish the story and the practice at this stop to win its sticker.</p>' : st ? '' : '<p class="mute">Score 60% or more to earn a star.</p>'),
-      '<a class="btn sec" href="#/game/' + id + '" onclick="setTimeout(function(){dispatchEvent(new HashChangeEvent(\'hashchange\'))},0)">Play again</a><a class="btn" href="' + (won && stp.n < 10 ? '#/stop/' + (stp.n + 1) : bk) + '">' + (won && stp.n < 10 ? 'Next stop →' : 'Done') + '</a>');
+      '<a class="btn sec" href="#/game/' + id + '" onclick="setTimeout(function(){dispatchEvent(new HashChangeEvent(\'hashchange\'))},0)">Play again</a><a class="btn" href="' + (won && stp.n < 10 ? '#/stop/' + (stp.n + 1) : bk) + '">' + (won && stp.n < 10 ? 'Next stop →' : 'Done') + '</a>' + (stp && stp.n < 10 ? '<a class="btn" id="nextch" href="#/story/' + (stp.n + 1) + '/0">Next Chapter 📖</a>' : ''));
   }
   window.MM_gameDone = gameDone;
 
-  R.tmap = function (k) { setNav('lab'); S.usedMap = 1; save(); window.TenseMap.run(app, { back: back, fmt: fmt, esc: esc, sfx: sfx, xp: addXP }, k); };
+  R.tmap = function (k) { setNav('lab'); S.usedMap = 1; save(); window.TenseMap.run(app, { back: back, fmt: fmt, esc: esc, sfx: sfx, xp: function (n, key) { xpOnce('tm:' + key, n, 0); } }, k); };
   var TMK = { L1: '0', L2: '1', L4: '2', L5: '2', L7: '3', L9: 'm32' };
   R.dials = function () {
     setNav('lab'); S.usedDials = 1; save(); var ev = 0, t = 'future', re = 'real';
@@ -413,7 +427,7 @@
           else { b.classList.add('warn'); b.textContent += ' ?'; b.disabled = true; clean = false; $('.hp', box).textContent = '💡 ' + q.help; sfx('bad'); } }; });
       }
       function exit() {
-        var e = T.exits[path.join('-')]; if (clean) { correct++; addXP(10); }
+        var e = T.exits[path.join('-')]; if (clean) { correct++; addXP(S.games.TREE ? 2 : 10); }
         $('#tout').innerHTML = '<div class="down">↓</div><div class="treeq" style="border-color:var(--real)"><div class="eyebrow">Exit</div><h2>' + e.name + '</h2><div class="pattern">' + e.pat.map(function (b) { return '<span class="' + (b[1] || 'n') + '">' + esc(b[0]) + '</span>'; }).join('') + '</div><div class="sentence">' + esc(ex.out) + '</div><small>' + esc(T.last) + '</small></div><div class="pager"><span></span><button class="btn" id="nx">' + (i === T.examples.length - 1 ? 'Finish' : 'Next example →') + '</button></div>';
         $('#nx').onclick = function () { i++; if (i < T.examples.length) show(); else gameDone('TREE', 'Path Finder', { correct: correct, total: T.examples.length }, '#/lab'); }; $('#nx').focus();
       }
@@ -430,8 +444,8 @@
     o += '<div class="card"><h2>The six types</h2><div class="scroll"><table class="g"><tr><th>Name</th><th>Pattern and example</th><th>Truth line</th></tr>' +
       row('real-always', 'Real · every time', 'none') + row('real-future', 'Real · one future time', 'none') + row('imag-cnow-rnow', 'Imagined · now or future', 'I don’t have a food truck (now).') + row('imag-cpast-rpast', 'Imagined · past', 'We didn’t check (then).') + row('imag-cpast-rnow', 'Past condition → result now', 'We didn’t bring it (then). We are wet (now).') + row('imag-cnow-rpast', 'Condition now/always → past result', 'I am stubborn (always). I didn’t listen (then).') + '</table></div></div>';
     o += '<div class="card"><h2>The staircase</h2><div class="scroll">' + fmt(LESSONS.L5.explain[3]) + '</div><p><b>The ’d rule:</b> ’d + V3 = had · ’d + base verb = would · ’d have + V3 = would have.</p><p><b>The past ticket:</b> in a result, <i>have</i> + V3 carries you to the past. No ticket = about now.</p></div>';
-    o += '<div class="card"><h2>Words that do the job of if</h2><div class="scroll"><table class="g"><tr><th>Word</th><th>It means</th><th>Example</th></tr>' + [
-      ['when', 'I expect it to happen', 'When Mum gets home, I’ll ask her.'], ['unless', 'except if', 'We’ll sell outside unless it rains.'], ['as long as · provided / providing (that)', 'only if (a bargain)', 'You can go as long as you’re home by nine.'], ['in case', 'because maybe (act first)', 'Take extra ice in case it gets hot.'], ['even if', 'the result stays the same', 'Even if it rains, we’ll stay open.'], ['even though', 'it is a fact', 'Even though it rained, we stayed open.'], ['suppose · supposing · what if · imagine', 'picture this', 'Supposing we sold it warm?'], ['or (else) · otherwise', 'if not', 'Hurry up, or we’ll miss the crowd.'], ['only if', 'the one necessary condition', 'You can join only if your parents sign.'], ['whether or not', 'both ways, same result', 'We’re opening whether or not it’s sunny.'], ['Had / Were / Should + subject', 'formal if', 'Should you need help, please ask.'], ['but for · without + noun', 'if … not (imagined)', 'But for the storm, we’d have sold out.'], ['if so · if not', 'if the answer is yes / no', 'Are you free? If so, come and help.']
+    o += '<div class="card"><h2>Words that tell you “this is a conditional”</h2><p><b>if</b> is only one of them. <b>I wish</b> and <b>If only</b> are conditional starters too: they open an imagined road with no result half, and the verb steps back in the same way.</p><div class="scroll"><table class="g"><tr><th>Word</th><th>It means</th><th>Example</th></tr>' + [
+      ['if', 'maybe (real) or imagine (step back)', 'If it rains, we’ll move inside.'], ['I wish · If only', 'imagined: the opposite is true', 'I wish we had a tent. · If only we had checked!'], ['when', 'I expect it to happen', 'When Mum gets home, I’ll ask her.'], ['unless', 'except if', 'We’ll sell outside unless it rains.'], ['as long as · provided / providing (that)', 'only if (a bargain)', 'You can go as long as you’re home by nine.'], ['in case', 'because maybe (act first)', 'Take extra ice in case it gets hot.'], ['even if', 'the result stays the same', 'Even if it rains, we’ll stay open.'], ['even though', 'it is a fact', 'Even though it rained, we stayed open.'], ['suppose · supposing · what if · imagine', 'picture this', 'Supposing we sold it warm?'], ['or (else) · otherwise', 'if not', 'Hurry up, or we’ll miss the crowd.'], ['only if', 'the one necessary condition', 'You can join only if your parents sign.'], ['whether or not', 'both ways, same result', 'We’re opening whether or not it’s sunny.'], ['Had / Were / Should + subject', 'formal if', 'Should you need help, please ask.'], ['but for · without + noun', 'if … not (imagined)', 'But for the storm, we’d have sold out.'], ['if so · if not', 'if the answer is yes / no', 'Are you free? If so, come and help.']
     ].map(function (r) { return '<tr><td><span class="c">' + r[0] + '</span></td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join('') + '</table></div></div>';
     o += '<div class="card"><h2>The distance family</h2><p>The same step back, outside if-sentences:</p><div class="uses"><div class="use"><b>wish / if only</b>I wish I {a|had} a tent. · I wish I {p|had brought} one. · I wish it {a|would stop} raining.</div><div class="use"><b>it’s time</b>It’s time we {a|went} home.</div><div class="use"><b>would rather</b>I’d rather you {a|didn’t} tell Mum.</div><div class="use"><b>as if</b>She talks as if she {a|owned} the school.</div><div class="use"><b>polite requests</b>{a|Could} you help me? · I {a|was} wondering if…</div></div></div>'.replace(/\{([rapc])\|([^}]*)\}/g, '<span class="$1">$2</span>');
     o += '<div class="card"><h2>Seven mistakes to stop making</h2><div class="watch">' + [['If it will rain tomorrow, we’ll cancel.', 'If it rains tomorrow, we’ll cancel.'], ['If I am rich, I will travel. (a dream)', 'If I were rich, I would travel.'], ['If I knew yesterday, I would go.', 'If I had known yesterday, I would have gone.'], ['If I would have known, …', 'If I had known, …'], ['Unless you don’t hurry, …', 'Unless you hurry, …'], ['In case it rains, I’ll stay home.', 'If it rains, I’ll stay home.'], ['I wish I have / I wish he will…', 'I wish I had / I wish he would…']].map(function (w) { return '<div><span class="x">' + w[0] + '</span><br><span class="ok">✓ ' + w[1] + '</span></div>'; }).join('') + '</div></div>';
@@ -450,7 +464,7 @@
   R.test = function (id) {
     setNav('tests'); var t = TESTS[id]; if (!t) return R.tests(); var items = []; t.parts.forEach(function (p) { p.items.forEach(function (it) { it.part = p.title; items.push(it); }); }); touchStreak();
     runQuiz({ items: items, mode: 'test', back: '#/tests', onDone: function (r) {
-      var prev = S.tests[id] || { best: 0 }; S.tests[id] = { best: Math.max(prev.best, r.score), last: r.score, date: today() }; addXP(r.score * 5); addMF(r.mf); save(); checkBadges(); if (r.score >= 16) { confetti(); sfx('star'); }
+      var prev = S.tests[id] || { best: 0 }; S.tests[id] = { best: Math.max(prev.best, r.score), last: r.score, date: today() }; if (r.score > prev.best) addXP((r.score - prev.best) * 5); addMF(r.mf); save(); checkBadges(); if (r.score >= 16) { confetti(); sfx('star'); }
       app.innerHTML = resultCard(t.title, r.score, r.total, r.score >= 18 ? 3 : r.score >= 16 ? 2 : r.score >= 10 ? 1 : 0, '', '<a class="btn sec" href="#/tests">Tests</a><a class="btn" href="#/">Map</a>') +
         '<div class="card"><h2>Review</h2><ol class="review">' + r.res.map(function (x) { var key = x.it.t === 'mc' ? x.it.o[0] : x.it.acc[0]; return '<li><b>' + esc(x.it.t === 'kwt' ? x.it.q + ' (' + x.it.kw + ') → ' + x.it.pre + ' ___ ' + x.it.post : x.it.q) + '</b><br>' + (x.ok ? '<span class="r">✓ ' + esc(x.given) + '</span>' : '<span class="p">✗ ' + esc(x.given) + '</span> → <span class="r">' + esc(key) + '</span>') + '<br><small>' + esc(x.it.w) + '</small></li>'; }).join('') + '</ol></div>'; } });
   };
@@ -518,5 +532,5 @@
   $('#b-sound').onclick = function () { S.set.sound = !S.set.sound; save(); if (S.set.sound) sfx('good'); };
   window.addEventListener('hashchange', route);
   applyTheme(); chips();
-  if (API && !USER) gate(); else { route(); if (USER) post({ a: 'load', nick: USER.nick, token: USER.token }).then(function (r) { if (r && r.ok && r.state) { var sv = JSON.parse(r.state); if (sv && (sv.upd || 0) > (S.upd || 0)) { S = sv; fillDef(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} chips(); if (!location.hash || location.hash === '#/') R.home(); } } else if (r && r.error === 'auth') { localStorage.removeItem(UKEY); location.reload(); } }).catch(function () {}); }
+  if (API && !USER) gate(); else { pull(); route(); }
 })();
