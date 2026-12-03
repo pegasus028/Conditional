@@ -26,7 +26,8 @@ const KEY = 'mapofmaybe.v1';
   }
   await go('#/'); await shot('home');
   if (!(await p.$('.map-node'))) fail('no map');
-  await go('#/stop/2'); if ((await p.$$('.trail')).length) fail('stop 2 should be locked');
+  await go('#/stop/2'); if (!(await p.$$('.trail')).length) fail('stop 2 should be open');
+  await go('#/tmap/3'); if (!(await p.$$('.tm svg')).length) fail('tense map did not draw'); await p.click('.tm-pick button[data-k="m23"]'); if (!(await p.innerText('.tm h2')).includes('Mixed 2/3')) fail('tense map selector');
   for (let i = 0; i < STORY.chapters[0].pages.length; i++) { await go('#/story/1/' + i); const t = await p.$$('.tapline'); if (!t.length) fail('no taplines'); await t[0].click(); if (!(await p.$('.pop'))) fail('no popover'); if (i === 0) await shot('story'); }
   await go('#/lesson/L1'); await shot('lesson');
   await go('#/quiz/L1'); await shot('quiz'); await quizWithKeys(LESSONS.L1.items, true); await shot('result');
