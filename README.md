@@ -41,6 +41,8 @@ data/tests.js                 the two tests and the writing tasks
 data/tts.js                   list of recorded read-aloud clips (generated)
 audio/tts/                    the recorded clips
 hub/                          the 3D hub island (three.js, MIT licence in hub/vendor)
+apps-script/Code.gs           the Google Apps Script backend: accounts and progress in a Google Sheet
+config.js                     the backend address (empty = no login, progress on the device only)
 tools/                        checks and the recording script
 ```
 
@@ -52,6 +54,10 @@ tools/                        checks and the recording script
 - Story lines the reader can tap: `[[sentence|label|note]]`.
 - After any change run `node tools/validate.js`, then `node tools/flow.js` with a local server on port 8110 (`python3 -m http.server 8110`).
 - Change the `?v=` value in `index.html` so browsers load the new files.
+
+## Accounts and the Google Sheet
+
+When `config.js` holds the backend address, the app opens on a login screen: a new student creates an account with an English nickname and a password, and logs in with the same two later, on any device. Progress is saved on the device and copied to the Sheet "Map of Maybe · student progress" (one row per student: last seen, XP, stars, stickers). Passwords are never stored: the Sheet holds only a scrambled form. To reset a forgotten password, clear that student's `passhash` cell; the next password they log in with becomes the new one. After changing `apps-script/Code.gs`, deploy a new version of the same web app. Check with `node tools/auth-test.js` (pretend backend).
 
 ## Read-aloud
 

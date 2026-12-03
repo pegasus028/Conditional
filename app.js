@@ -2,7 +2,10 @@
    Router · state · map · storybook reader · lessons · quiz runner · tests · writing studio · badges · read-aloud. */
 (function () {
   'use strict';
-  var KEY = 'mapofmaybe.v1';
+  var BASE = 'mapofmaybe.v1', UKEY = 'mapofmaybe.user', API = window.MM_API || '', USER = null;
+  try { USER = JSON.parse(localStorage.getItem(UKEY) || 'null'); } catch (e) { USER = null; }
+  if (!API) USER = null;
+  var KEY = BASE + (USER ? '.' + USER.nick : '');
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var app = $('#app');
@@ -16,7 +19,58 @@
   var DEF = { xp: 0, name: '', pages: {}, taps: {}, lessons: {}, read: {}, games: {}, tests: {}, faults: [], badges: {}, streak: { last: '', n: 0 }, set: { sound: true, open: false, theme: '' }, mf: { m: [0, 0], f: [0, 0] }, write: {}, combo: 0 };
   var S;
   function load() { try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; } S = S || {}; for (var k in DEF) if (S[k] === undefined) S[k] = JSON.parse(JSON.stringify(DEF[k])); }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} chips(); }
+  function save() { S.upd = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} chips(); queueSync(); }
+  /* ── accounts: progress is kept on the device and copied to T.Chris's Google Sheet ── */
+  var syncT = null, syncDirty = false;
+  function post(o) { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }); }
+  function syncBody() { return { a: 'save', nick: USER.nick, token: USER.token, xp: S.xp, stars: totalStars(), stickers: window.STOPS.filter(stopDone).length, state: JSON.stringify(S) }; }
+  function queueSync() { if (!USER || !USER.token) return; syncDirty = true; clearTimeout(syncT); syncT = setTimeout(flushSync, 4000); }
+  function flushSync(beacon) {
+    if (!USER || !USER.token || !syncDirty) return; clearTimeout(syncT); syncDirty = false;
+    if (beacon === true && navigator.sendBeacon) { navigator.sendBeacon(API, JSON.stringify(syncBody())); return; }
+    post(syncBody()).catch(function () { syncDirty = true; });
+  }
+  window.addEventListener('pagehide', function () { flushSync(true); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushSync(true); });
+  function sha(s) { return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }); }
+  function fillDef() { for (var k in DEF) if (S[k] === undefined) S[k] = JSON.parse(JSON.stringify(DEF[k])); }
+  function enter(u, serverState, adopt) {
+    USER = u; localStorage.setItem(UKEY, JSON.stringify(u)); localStorage.setItem(UKEY + '.' + u.nick, JSON.stringify(u)); KEY = BASE + '.' + u.nick;
+    if (adopt && !localStorage.getItem(KEY) && localStorage.getItem(BASE) && !localStorage.getItem(BASE + '.claimed')) { localStorage.setItem(KEY, localStorage.getItem(BASE)); localStorage.setItem(BASE + '.claimed', u.nick); }
+    load();
+    if (serverState) { try { var sv = JSON.parse(serverState); if (sv && (sv.upd || 0) >= (S.upd || 0)) { S = sv; fillDef(); } } catch (e) {} }
+    S.name = u.name; document.body.classList.remove('gate'); applyTheme(); save(); if (location.hash && location.hash !== '#/') route(); else R.home(); window.scrollTo(0, 0);
+  }
+  function gate(mode, err) {
+    document.body.classList.add('gate'); mode = mode || (localStorage.getItem(UKEY + '.last') ? 'login' : 'register');
+    var reg = mode === 'register', last = localStorage.getItem(UKEY + '.last') || '';
+    app.innerHTML = '<div class="card gatecard"><div class="center"><div style="font-size:3.4rem">🦎</div><h1>The Map of Maybe</h1><p class="mute">Conditional sentences, from zero to C1</p></div>' +
+      '<div class="tm-dir"><button class="' + (reg ? 'on' : '') + '" data-m="register"><b>I’m new</b><small>Create my account</small></button><button class="' + (reg ? '' : 'on') + '" data-m="login"><b>I have an account</b><small>Log in</small></button></div>' +
+      '<form id="gf" autocomplete="on"><label>English nickname<input id="g-n" name="username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="16" placeholder="for example Mikii" value="' + esc(reg ? '' : last) + '"></label>' +
+      '<label>Password<input id="g-p" name="password" type="password" autocomplete="' + (reg ? 'new-password' : 'current-password') + '" maxlength="40" placeholder="' + (reg ? 'Choose a password (4 or more)' : 'Your password') + '"></label>' +
+      '<p class="mute" style="margin:6px 0">' + (reg ? 'Use English letters and numbers for the nickname. Remember both: you log in with them next time, on any device.' : 'Use the same nickname and password as before.') + '</p>' +
+      '<div id="g-e" class="fb bad"' + (err ? '' : ' hidden') + '>' + esc(err || '') + '</div><button class="btn" type="submit" id="g-b" style="width:100%">' + (reg ? 'Create my account' : 'Log in') + '</button></form></div>';
+    $$('.gatecard [data-m]').forEach(function (b) { b.onclick = function () { gate(b.getAttribute('data-m')); }; });
+    $('#gf').onsubmit = function (e) {
+      e.preventDefault(); var name = $('#g-n').value.trim(), pw = $('#g-p').value, er = $('#g-e'), bt = $('#g-b');
+      var fail = function (m) { er.textContent = m; er.hidden = false; bt.disabled = false; bt.textContent = reg ? 'Create my account' : 'Log in'; };
+      if (!/^[A-Za-z][A-Za-z0-9]{1,15}$/.test(name)) return fail('Nickname: 2 to 16 English letters or numbers, starting with a letter, no spaces.');
+      if (pw.length < 4) return fail('Password: 4 or more characters.');
+      var nick = name.toLowerCase(); bt.disabled = true; bt.textContent = 'One moment…'; er.hidden = true;
+      sha('mapofmaybe:' + nick + ':' + pw).then(function (ph) {
+        return post({ a: reg ? 'register' : 'login', nick: nick, name: name, ph: ph }).then(function (r) {
+          if (r && r.ok) { localStorage.setItem(UKEY + '.last', r.name || name); return enter({ nick: nick, name: r.name || name, token: r.token, ph: ph }, r.state, reg); }
+          var m = { taken: 'That nickname is taken. If it is yours, tap “I have an account”.', nouser: 'There is no account with that nickname yet. Tap “I’m new” to create it.', badpw: 'That password is not right. Try again.', badname: 'Nickname: English letters and numbers only.' };
+          fail(m[r && r.error] || 'Something went wrong. Please try again.');
+        }, function () {
+          var old = null; try { old = JSON.parse(localStorage.getItem(UKEY + '.' + nick) || 'null'); } catch (e2) {}
+          if (!reg && old && old.ph === ph) { toast('No internet: using the progress saved on this device'); return enter(old, null, false); }
+          fail('Can’t reach the server. Check the internet and try again.');
+        });
+      });
+    };
+  }
+  function logout() { flushSync(true); localStorage.removeItem(UKEY); location.hash = '#/'; location.reload(); }
   load();
 
   var RANKS = [[0, 'Map Reader'], [150, 'Path Walker'], [400, 'Road Scout'], [800, 'Bridge Builder'], [1300, 'Storm Rider'], [1900, 'Crossroads Guide'], [2600, 'Lantern Keeper'], [3400, 'Letter Writer'], [4300, 'Map Master']];
@@ -35,7 +89,9 @@
     for (var i = 0; i < 90; i++) P.push({ x: Math.random() * c.width, y: -20 - Math.random() * 200, vx: (Math.random() - .5) * 4, vy: 2 + Math.random() * 4, s: 5 + Math.random() * 6, c: cols[i % 5], r: Math.random() * 6 });
     var n = 0; (function tick() { x.clearRect(0, 0, c.width, c.height); P.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.r += .1; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * .6); x.restore(); }); if (++n < 130) requestAnimationFrame(tick); else x.clearRect(0, 0, c.width, c.height); })();
   }
+  function thumb() { var e = document.createElement('div'); e.className = 'thumb'; e.textContent = '👍'; document.body.appendChild(e); setTimeout(function () { e.remove(); }, 1000); }
   var AC; function sfx(kind) {
+    if (kind === 'good') thumb();
     if (!S.set.sound) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var seq = { good: [660, 880], bad: [220, 180], star: [523, 659, 784, 1047], tap: [520] }[kind] || [440];
       seq.forEach(function (f, i) { var o = AC.createOscillator(), g = AC.createGain(); o.type = kind === 'bad' ? 'sawtooth' : 'triangle'; o.frequency.value = f; o.connect(g); g.connect(AC.destination); var t = AC.currentTime + i * .09; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .16); o.start(t); o.stop(t + .18); }); } catch (e) {}
   }
@@ -45,16 +101,19 @@
   var TTS = window.TTS || { keys: [], dir: 'audio/tts/' }, curAudio = null, voice = null;
   function pickVoice() { if (!window.speechSynthesis) return; var v = speechSynthesis.getVoices(); var pref = [/Sonia/i, /Libby|Maisie|Hollie|Serena|Kate|Google UK English Female/i]; voice = null; pref.forEach(function (re) { if (!voice) voice = v.filter(function (x) { return re.test(x.name) && /en[-_]GB/i.test(x.lang); })[0]; }); if (!voice) voice = v.filter(function (x) { return /en[-_]GB/i.test(x.lang); })[0] || null; }
   if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-  function stopSpeak() { if (curAudio) { curAudio.pause(); curAudio = null; } if (window.speechSynthesis) speechSynthesis.cancel(); $('#player').hidden = true; }
+  function listenState(st) { $$('[data-listen]').forEach(function (b) { b.textContent = st === 'play' ? '⏸ Pause' : st === 'pause' ? '▶ Play' : '🔊 Listen'; b.setAttribute('data-st', st || ''); b.classList.toggle('on', !!st); }); var pp = $('#pl-pause'); if (pp) pp.textContent = st === 'pause' ? '▶' : '⏸'; }
+  function stopSpeak() { if (curAudio) { curAudio.onpause = null; curAudio.pause(); curAudio = null; } if (window.speechSynthesis) speechSynthesis.cancel(); $('#player').hidden = true; listenState(''); }
+  function togglePause() { if (curAudio) { if (curAudio.paused) curAudio.play(); else curAudio.pause(); } else if (window.speechSynthesis) { if (speechSynthesis.paused) { speechSynthesis.resume(); listenState('play'); } else { speechSynthesis.pause(); listenState('pause'); } } }
+  function listenClick(text) { var b = $('[data-listen]'), st = b && b.getAttribute('data-st'); if (st === 'play' || st === 'pause') togglePause(); else speak(text); }
   function speak(text) {
     stopSpeak(); text = ttsNorm(text); if (!text) return; var k = ttsKey(text);
     var pl = $('#player'); pl.hidden = false; $('#pl-pause').textContent = '⏸';
-    function synth() { if (!window.speechSynthesis) { pl.hidden = true; return; } var u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = .9; if (voice) u.voice = voice; u.onend = function () { pl.hidden = true; }; speechSynthesis.speak(u); }
-    if (TTS.keys.indexOf(k) >= 0) { var a = new Audio(TTS.dir + k + '.mp3'); curAudio = a; a.onended = function () { pl.hidden = true; curAudio = null; }; a.onerror = function () { curAudio = null; synth(); }; var p = a.play(); if (p && p.catch) p.catch(function (e) { if (e && e.name !== 'AbortError') { curAudio = null; synth(); } }); }
+    function synth() { if (!window.speechSynthesis) { pl.hidden = true; return; } var u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = .9; if (voice) u.voice = voice; u.onstart = function () { listenState('play'); }; u.onend = function () { pl.hidden = true; listenState(''); }; speechSynthesis.speak(u); }
+    if (TTS.keys.indexOf(k) >= 0) { var a = new Audio(TTS.dir + k + '.mp3'); curAudio = a; a.onplaying = function () { if (curAudio === a) listenState('play'); }; a.onpause = function () { if (curAudio === a && !a.ended) listenState('pause'); }; a.onended = function () { pl.hidden = true; curAudio = null; listenState(''); }; a.onerror = function () { curAudio = null; synth(); }; var p = a.play(); if (p && p.catch) p.catch(function (e) { if (e && e.name !== 'AbortError') { curAudio = null; synth(); } }); }
     else synth();
   }
   $('#pl-stop').onclick = stopSpeak;
-  $('#pl-pause').onclick = function () { if (curAudio) { if (curAudio.paused) { curAudio.play(); this.textContent = '⏸'; } else { curAudio.pause(); this.textContent = '▶'; } } else if (window.speechSynthesis) { if (speechSynthesis.paused) { speechSynthesis.resume(); this.textContent = '⏸'; } else { speechSynthesis.pause(); this.textContent = '▶'; } } };
+  $('#pl-pause').onclick = togglePause;
 
   /* ───────── progress helpers ───────── */
   var STOPS = window.STOPS, LESSONS = window.LESSONS, GAMES = window.GAMES, STORY = window.STORY, TESTS = window.TESTS;
@@ -112,8 +171,8 @@
   window.MM_road = road;
   var VIZ = {
     L1: [[[{ l: 'IF', t: 'always', lane: 'r' }, { l: 'RESULT', t: 'always', lane: 'r' }], 'Both halves sit on the real road, at any time: it is true every time.']],
-    L2: [[[{ l: 'IF', t: 'future', lane: 'r' }, { l: 'RESULT', t: 'future', lane: 'r' }], 'Both halves are ahead of you on the real road. It can really happen.']],
-    L3: [[[{ l: 'UNLESS…', t: 'future', lane: 'r' }, { l: 'RESULT', t: 'future', lane: 'r' }], 'Still the real road. Only the gate word changes.']],
+    L2: [[[{ l: 'IF', t: 'now', lane: 'r' }, { l: 'RESULT', t: 'future', lane: 'r' }], 'IF sits at NOW because you write a present form, even when you mean later. The RESULT is ahead on the real road. It can really happen.']],
+    L3: [[[{ l: 'UNLESS…', t: 'now', lane: 'r' }, { l: 'RESULT', t: 'future', lane: 'r' }], 'Still the real road: a present form after the gate word, and the result ahead. Only the gate word changes.']],
     L4: [[[{ l: 'IF', t: 'now', lane: 'i' }, { l: 'RESULT', t: 'now', lane: 'i' }], 'Both halves have left the real road. One step back: past form + would.']],
     L6: [[[{ l: 'TRUTH', t: 'now', lane: 'r' }, { l: 'WISH', t: 'now', lane: 'i' }], 'You stand on the real road and look across at the dream road.']],
     L7: [[[{ l: 'IF', t: 'past', lane: 'i' }, { l: 'RESULT', t: 'past', lane: 'i' }], 'Both halves are on the imagined road, in the past. Two steps back.']],
@@ -202,7 +261,7 @@
     app.innerHTML = o2;
     if (!S.pages[n + '-' + p]) { S.pages[n + '-' + p] = 1; addXP(5); touchStreak(); checkBadges(); }
     $$('.tapline').forEach(function (el) { var f = function () { $('#pop').innerHTML = '<div class="pop"><b>' + el.getAttribute('data-k') + '</b><br>' + esc(el.getAttribute('data-t')) + '</div>'; var id = el.getAttribute('data-id'); if (!S.taps[id]) { S.taps[id] = 1; el.classList.add('seen'); addXP(2); } sfx('tap'); }; el.onclick = f; el.onkeydown = function (e) { if (e.key === 'Enter') f(); }; });
-    $('[data-listen]').onclick = function () { speak(window.SPEECH.page(pg)); };
+    $('[data-listen]').onclick = function () { listenClick(window.SPEECH.page(pg)); };
   };
 
   /* ── lesson ── */
@@ -221,7 +280,7 @@
     o += '<div class="pager"><span></span><a class="btn" href="#/quiz/' + id + '">Practise 🎯</a></div></div>';
     app.innerHTML = o;
     if (!S.read[id]) { S.read[id] = 1; addXP(10); touchStreak(); }
-    $('[data-listen]').onclick = function () { speak(window.SPEECH.lesson(L)); };
+    $('[data-listen]').onclick = function () { listenClick(window.SPEECH.lesson(L)); };
   };
   /* ── typed-answer checker ── */
   function norm(s) { return String(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/[.,!?;]+/g, ' ').replace(/\s+/g, ' ').trim(); }
@@ -243,8 +302,8 @@
     var items = cfg.items, i = 0, score = 0, res = [], mf = { m: [0, 0], f: [0, 0] }, tries, order, test = cfg.mode === 'test';
     function show() {
       var it = items[i]; tries = 0; stopSpeak();
-      var o = '<div class="card"><div class="qhead"><a class="btn sec sm" href="' + cfg.back + '">✕</a><div class="bar grow"><i style="width:' + (i / items.length * 100) + '%"></i></div><small>' + (i + 1) + ' / ' + items.length + '</small></div>' +
-        (it.part ? '<div class="eyebrow">' + esc(it.part) + '</div>' : '<div class="eyebrow">' + (it.k === 'm' ? 'Meaning' : 'Form') + (S.combo >= 3 && !test ? ' · <span class="combo">🔥 ' + S.combo + ' in a row</span>' : '') + '</div>') + stemHtml(it);
+      var o = '<div class="card"><div class="qhead"><a class="btn sec sm" href="' + cfg.back + '">✕</a><div class="bar grow"><i style="width:' + (i / items.length * 100) + '%"></i></div><small>' + (i + 1) + ' / ' + items.length + '</small></div>' + (test ? '' : streakBar(false)) +
+        (it.part ? '<div class="eyebrow">' + esc(it.part) + '</div>' : '<div class="eyebrow">' + (it.k === 'm' ? 'Meaning' : 'Form') + '</div>') + stemHtml(it);
       if (it.t === 'mc') { order = shuffle(it.o.map(function (_, k) { return k; })); o += '<div class="opts">' + order.map(function (k, n) { return '<button class="opt" data-k="' + k + '"><b>' + (n + 1) + '</b><span>' + esc(it.o[k]) + '</span></button>'; }).join('') + '</div>'; }
       else o += '<form class="typed" id="tf"><input id="ti" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type your answer" aria-label="Your answer"><button class="btn" type="submit">Check</button></form>';
       o += '<div id="fb"></div><div class="pager"><span></span><button class="btn" id="next" hidden>' + (i === items.length - 1 ? 'Finish' : 'Next →') + '</button></div></div>';
@@ -253,17 +312,19 @@
       else { $('#ti').focus(); $('#tf').onsubmit = function (e) { e.preventDefault(); var v = $('#ti').value; if (!v.trim()) return; answer(typedOK(v, it.acc), null, v); }; }
       $('#next').onclick = function () { i++; if (i < items.length) show(); else finish(); };
     }
+    function streakBar(blink) { var n = S.combo, pct = Math.min(100, n / 8 * 100); return '<div class="streak' + (n >= 3 ? ' hot' : '') + '" id="stk"><span>🔥 Streak</span><div class="bar grow"><i style="width:' + pct + '%"></i></div><b class="' + (blink ? (n ? 'blink up' : 'blink down') : '') + '">' + n + '</b></div>'; }
+    function streakUpd(before) { var e = $('#stk'); if (e && S.combo !== before) e.outerHTML = streakBar(true); }
     function lock() { $$('.opt').forEach(function (b) { b.disabled = true; }); var ti = $('#ti'); if (ti) { ti.disabled = true; $('#tf button').disabled = true; } $('#next').hidden = false; $('#next').focus(); }
     function answer(ok, btn, given) {
       var it = items[i], fb = $('#fb'), key = it.t === 'mc' ? it.o[0] : it.acc[0];
       if (test) { res.push({ it: it, ok: ok, given: given }); mf[it.k][1]++; if (ok) { score++; mf[it.k][0]++; } if (btn) btn.classList.add('good'); lock(); fb.innerHTML = '<div class="fb hint">Answer saved. You will see the results at the end.</div>'; return; }
-      tries++;
+      tries++; var cb = S.combo;
       if (ok) { var pts = tries === 1 ? 1 : .5; score += pts; mf[it.k][1]++; if (tries === 1) mf[it.k][0]++; S.combo = tries === 1 ? S.combo + 1 : 0; S.bestCombo = Math.max(S.bestCombo || 0, S.combo);
         if (btn) btn.classList.add('good'); fb.innerHTML = '<div class="fb good">✓ ' + (tries === 1 ? 'Right! ' : 'Got it. ') + esc(it.w) + '</div>'; sfx('good'); addXP(tries === 1 ? (S.combo >= 3 ? 12 : 10) : 4);
         if (cfg.onItem) cfg.onItem(it, tries === 1); lock(); }
       else if (tries === 1) { S.combo = 0; if (btn) { btn.classList.add('bad'); btn.disabled = true; } fb.innerHTML = '<div class="fb hint">💡 Not yet. ' + esc(it.h || 'Look again at the time and the road.') + ' Try once more.</div>'; sfx('bad'); var ti = $('#ti'); if (ti) ti.select(); }
       else { mf[it.k][1]++; if (btn) btn.classList.add('bad'); $$('.opt').forEach(function (b) { if (+b.getAttribute('data-k') === 0) b.classList.add('good'); }); fb.innerHTML = '<div class="fb bad">The answer is <b>' + esc(key) + '</b>. ' + esc(it.w) + '</div>'; sfx('bad'); if (cfg.onItem) cfg.onItem(it, false); lock(); }
-      save();
+      streakUpd(cb); save();
     }
     function finish() { cfg.onDone({ score: score, total: items.length, mf: mf, res: res }); }
     show();
@@ -282,7 +343,7 @@
         if (st > prev.stars) addXP((st - prev.stars) * 15); S.lessons[id] = { stars: Math.max(prev.stars, st), best: Math.max(prev.best, r.score), last: today() }; save(); checkBadges(); if (st >= 2) { confetti(); sfx('star'); }
         var stp = STOPS[L.stop - 1], nextL = stp.lessons[stp.lessons.indexOf(id) + 1];
         app.innerHTML = resultCard(L.nick, r.score, r.total, st, '<p>Meaning: ' + r.mf.m[0] + ' / ' + r.mf.m[1] + ' first try · Form: ' + r.mf.f[0] + ' / ' + r.mf.f[1] + ' first try</p>' + (st ? '' : '<p class="mute">You need one star (half marks) to open the next step. Read the lesson again, then try once more.</p>'),
-          '<a class="btn sec" href="#/quiz/' + id + '">Try again</a><a class="btn sec" href="#/lesson/' + id + '">Lesson</a>' + (st ? (nextL ? '<a class="btn" href="#/lesson/' + nextL + '">Next lesson →</a>' : '<a class="btn gold" href="#/game/' + stp.game + '">Play ' + esc(GAMES[stp.game].title) + ' ' + GAMES[stp.game].e + '</a>') : '')); } });
+          '<a class="btn sec" href="#/quiz/' + id + '">Try again</a><a class="btn sec" href="#/lesson/' + id + '">Lesson</a>' + (st ? (nextL ? '<a class="btn" href="#/lesson/' + nextL + '">Next lesson →</a>' : '<a class="btn gold" href="#/game/' + stp.game + '">Play ' + esc(GAMES[stp.game].title) + ' ' + GAMES[stp.game].e + '</a>') : '') + (L.stop < 10 ? '<a class="btn" id="nextch" href="#/story/' + (L.stop + 1) + '/0">Next Chapter 📖</a>' : '')); } });
   };
 
   R.detours = function () {
@@ -433,21 +494,22 @@
   }
   R.me = function () {
     setNav('me'); var pm = S.mf.m[1] ? Math.round(S.mf.m[0] / S.mf.m[1] * 100) : 0, pf = S.mf.f[1] ? Math.round(S.mf.f[0] / S.mf.f[1] * 100) : 0;
-    var o = '<div class="card"><div class="eyebrow">My backpack</div><h1>🎒 ' + (S.name ? esc(S.name) : 'Me') + '</h1><div class="typed"><input id="nm" maxlength="20" placeholder="Your nickname" value="' + esc(S.name) + '"><button class="btn sec" id="nmb">Save name</button></div>' +
+    var o = '<div class="card"><div class="eyebrow">My backpack</div><h1>🎒 ' + (S.name ? esc(S.name) : 'Me') + '</h1>' + (USER ? '<p class="mute">Logged in as <b>' + esc(USER.name) + '</b>. Your progress is saved to your account. <button class="btn sec sm" id="lo">Log out</button></p>' : '<div class="typed"><input id="nm" maxlength="20" placeholder="Your nickname" value="' + esc(S.name) + '"><button class="btn sec" id="nmb">Save name</button></div>') +
       '<h3>Two scores</h3><p><b>Meaning</b> (do I read the road and the time right?) ' + pm + '%</p><div class="bar"><i style="width:' + pm + '%;background:var(--real)"></i></div><p><b>Form</b> (do I build the verb right?) ' + pf + '%</p><div class="bar"><i style="width:' + pf + '%;background:var(--conn)"></i></div>' +
       '<div class="row" style="margin-top:12px"><button class="btn" id="rep">📋 Copy my report</button><a class="btn sec" href="#/detours">🧹 Detours (' + S.faults.length + ')</a></div></div>';
     o += '<div class="card"><h2>Stickers</h2><div class="badges">' + STOPS.map(function (s) { return '<div class="badge' + (stopDone(s) ? '' : ' off') + '"><span class="e">' + s.sticker[0] + '</span>' + esc(s.sticker[1]) + '</div>'; }).join('') + '</div></div>';
     o += '<div class="card"><h2>Badges</h2><div class="badges">' + BADGES.map(function (b) { return '<div class="badge' + (S.badges[b[0]] ? '' : ' off') + '" title="' + esc(b[3]) + '"><span class="e">' + b[1] + '</span>' + b[2] + '<br><small>' + b[3] + '</small></div>'; }).join('') + '</div></div>';
     o += '<div class="card"><h2>Settings</h2><p><label><input type="checkbox" id="so"' + (S.set.sound ? ' checked' : '') + '> Sound effects</label></p><p><button class="btn sec sm" id="rs">Start again from zero</button></p></div>';
     app.innerHTML = o;
-    $('#nmb').onclick = function () { S.name = $('#nm').value.trim(); save(); toast('Saved'); R.me(); };
+    if (USER) $('#lo').onclick = logout; else $('#nmb').onclick = function () { S.name = $('#nm').value.trim(); save(); toast('Saved'); R.me(); };
     $('#rep').onclick = function () { copy(report()); };
     $('#so').onchange = function () { S.set.sound = this.checked; save(); };
-    $('#rs').onclick = function () { if (this.getAttribute('data-sure')) { localStorage.removeItem(KEY); load(); applyTheme(); chips(); location.hash = '#/'; R.home(); } else { this.setAttribute('data-sure', 1); this.textContent = 'Tap again to delete all progress'; } };
+    $('#rs').onclick = function () { if (this.getAttribute('data-sure')) { localStorage.removeItem(KEY); load(); if (USER) S.name = USER.name; save(); applyTheme(); chips(); location.hash = '#/'; R.home(); } else { this.setAttribute('data-sure', 1); this.textContent = 'Tap again to delete all progress'; } };
   };
 
   /* ───────── router ───────── */
   function route() {
+    if (API && !USER) return gate();
     stopSpeak(); var h = location.hash.replace(/^#\/?/, '').split('/'), r = h[0] || 'home';
     if (R[r]) R[r](h[1], h[2]); else R.home(); window.scrollTo(0, 0); app.focus({ preventScroll: true });
   }
@@ -455,5 +517,6 @@
   $('#b-theme').onclick = function () { var dark = S.set.theme ? S.set.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; S.set.theme = dark ? 'light' : 'dark'; applyTheme(); save(); };
   $('#b-sound').onclick = function () { S.set.sound = !S.set.sound; save(); if (S.set.sound) sfx('good'); };
   window.addEventListener('hashchange', route);
-  applyTheme(); chips(); route();
+  applyTheme(); chips();
+  if (API && !USER) gate(); else { route(); if (USER) post({ a: 'load', nick: USER.nick, token: USER.token }).then(function (r) { if (r && r.ok && r.state) { var sv = JSON.parse(r.state); if (sv && (sv.upd || 0) > (S.upd || 0)) { S = sv; fillDef(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} chips(); if (!location.hash || location.hash === '#/') R.home(); } } else if (r && r.error === 'auth') { localStorage.removeItem(UKEY); location.reload(); } }).catch(function () {}); }
 })();

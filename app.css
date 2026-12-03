@@ -239,3 +239,21 @@ table.g th,table.g td{border-bottom:1.5px solid var(--line);padding:7px 6px;text
 .listen{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:5px 12px;font-weight:800;font-size:.86rem}
 @media (max-width:520px){ body{font-size:16px} .brand small{display:none} .chip{padding:4px 7px;font-size:.78rem} .chips{gap:4px} .brand .logo{font-size:1.3rem} .stairrow{grid-template-columns:74px repeat(var(--n),1fr)} .stairrow .lab{font-size:.66rem;padding:2px 4px} .step{padding:6px 3px;font-size:.86rem} .sentence{font-size:1.1rem} .slots{gap:5px} .slot{padding:5px} }
 @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+
+/* accounts, streak bar, thumbs up, listen state */
+body.gate .nav, body.gate .chips, body.gate .foot{display:none}
+.gatecard{max-width:440px;margin:24px auto}
+.gatecard label{display:block;font-weight:800;margin:10px 0 0}
+.gatecard input{display:block;width:100%;margin-top:4px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:1.05rem}
+.gatecard input:focus{outline:3px solid var(--conn);outline-offset:1px}
+.streak{display:flex;align-items:center;gap:8px;margin:-4px 0 10px;font-size:.84rem;font-weight:800;color:var(--mute)}
+.streak .bar{height:8px}.streak .bar i{background:var(--imag)}
+.streak b{min-width:1.6em;text-align:center;font:800 1.15rem "Baloo 2",sans-serif;color:var(--ink);border-radius:8px;padding:0 4px}
+.streak.hot span, .streak.hot b{color:var(--imag)}
+.streak b.blink{animation:stk .28s steps(1) 4}
+.streak b.blink.up{background:var(--imag-bg)}.streak b.blink.down{background:var(--past-bg);color:var(--past)}
+@keyframes stk{50%{opacity:0}}
+.thumb{position:fixed;left:50%;top:38%;font-size:5.5rem;line-height:1;pointer-events:none;z-index:90;transform:translate(-50%,-50%);animation:thumb 1s ease-out forwards;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
+@keyframes thumb{0%{opacity:0;transform:translate(-50%,-30%) scale(.4) rotate(-20deg)}22%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(6deg)}40%{transform:translate(-50%,-50%) scale(1) rotate(0)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-85%) scale(1)}}
+.listen{cursor:pointer;min-height:36px}.listen.on{background:var(--conn);border-color:var(--conn);color:#fff}
+@media (prefers-reduced-motion: reduce){.streak b.blink{animation:none}}
