@@ -97,7 +97,11 @@ async def record(item, sem, force):
 
 async def main():
     force, prune = '--force' in sys.argv, '--prune' in sys.argv
-    items = json.loads(subprocess.check_output(['node', os.path.join(ROOT, 'tools', 'tts-list.js')], cwd=ROOT))
+    snapshot = os.path.join(ROOT, 'tools', 'tts-list.json')   # saved copy of the list, for a computer without Node
+    if shutil.which('node'):
+        items = json.loads(subprocess.check_output(['node', os.path.join(ROOT, 'tools', 'tts-list.js')], cwd=ROOT))
+    else:
+        items = json.load(open(snapshot, encoding='utf-8'))
     os.makedirs(OUT, exist_ok=True)
     sem = asyncio.Semaphore(4)
     results = await asyncio.gather(*(record(i, sem, force) for i in items))
