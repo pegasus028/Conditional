@@ -134,6 +134,14 @@ table.stairs th{font-size:.82rem} table.stairs td{padding:6px;border-radius:10px
 .tm-pick{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .tm-pick button{border:2.5px solid var(--line);background:var(--soft);color:var(--ink);border-radius:14px;padding:8px 14px;font:800 1.05rem "Baloo 2",sans-serif;min-height:44px;min-width:48px;cursor:pointer}
 .tm-pick button.on{background:var(--conn);border-color:var(--conn);color:var(--card)}
+.tm-dir{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.tm-dir button{border:2.5px solid var(--line);background:var(--soft);color:var(--ink);border-radius:14px;padding:8px 10px;cursor:pointer;text-align:center;min-height:56px}
+.tm-dir button b{display:block;font:800 1.05rem "Baloo 2",sans-serif}
+.tm-dir button small{display:block;color:var(--mute);font-weight:700}
+.tm-dir button.on{background:var(--conn);border-color:var(--conn);color:#fff}
+.tm-dir button.on small{color:#fff;opacity:.9}
+.tm-means{margin:8px 0}.tm-means .pill{margin-left:6px}
+.tm .btn.sec.on{border-color:var(--conn);color:var(--conn)}
 .tm-ctl{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;margin:10px 0}
 .tm-ctl>b{font-size:.86rem;color:var(--mute)}
 .tm-ctl .tm-pick{margin:0}

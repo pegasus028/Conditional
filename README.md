@@ -32,7 +32,7 @@ Progress is saved on the device only (`localStorage` key `mapofmaybe.v1`). "Copy
 ```
 index.html, app.css, app.js   the shell and engine (no content inside)
 lab.js                        the Workshop game engines
-tensemap.js                   the Time-Shift Board (number, real or imagined, times, time markers; T.Chris's tense grid inside)
+tensemap.js                   the Time-Shift Board: two directions (meaning → tense with T.Chris's decision tree, tense → meaning), time markers, his tense grid
 speech.js                     turns lesson and story text into read-aloud text
 data/lessons.js               stops and the 13 lessons with their questions
 data/games.js                 Workshop games, Two Dials data, decision tree

@@ -81,6 +81,7 @@
     var hasM = ro.r[1].indexOf('{M}') >= 0; d.modal = hasM ? MOD[s.re][s.mo] : '';
     d.rverb = ro.r[1].replace('{M}', d.modal); d.shape = hasM ? ro.r[1].replace('{M} ', '') : ro.r[1];
     d.rtense = hasM ? d.modal + (/ have (stayed)/.test(ro.r[1]) ? ' + have + V3' : ' + verb') : (s.rt === 'P' ? 'past simple' : 'present simple');
+    d.rform = hasM ? (im ? (/ have (stayed)/.test(ro.r[1]) ? 'wouldhave' : 'would') : 'will') : (s.rt === 'P' ? 'past' : 'pres');
     d.im_ = ro.i[3][s.im % ro.i[3].length]; d.rm_ = ro.r[3][s.rm % ro.r[3].length];
     var ic = { real: 'r', imag: 'a', past: 'p' }[d.icol], rc = { real: 'r', imag: 'a', past: 'p' }[d.rcol];
     d.html = ro.i[0] + '{' + ic + '|' + ro.i[1] + '}' + ro.i[2] + (d.im_ ? ' <u class="tmk">' + d.im_ + '</u>' : '') + ', ' + ro.r[0] + '{' + rc + '|' + d.rverb + '}' + ro.r[2] + (d.rm_ ? ' <u class="tmk">' + d.rm_ + '</u>' : '') + '.';
@@ -137,6 +138,47 @@
       }
       o += '<circle cx="' + bx + '" cy="' + by + '" r="10" fill="var(--card)" stroke="' + col + '" stroke-width="2.5"/><text x="' + bx + '" y="' + (by + 4) + '" text-anchor="middle" font-family="Baloo 2" font-size="12" fill="' + col + '">' + lab + '</text></g>';
     });
+    return o + '</g></svg>';
+  }
+
+  /* ── the two directions ── */
+  /* tense → meaning: which routes fit a pair of forms (IF stop | RESULT form) */
+  var FORMS = {};
+  Object.keys(ROUTES).forEach(function (k) { var p = k.split('-'), d = derive({ re: p[0], it: p[1], rt: p[2], mo: 0, im: 0, rm: 0 }), f = d.istop + '|' + d.rform; (FORMS[f] = FORMS[f] || []).push(k); });
+  var IFORM = [['2', 'present · V1'], ['1', 'past simple · V2'], ['0', 'past perfect · had + V3']];
+  var RFORM = [['pres', 'present simple'], ['past', 'past simple'], ['will', 'will + verb'], ['would', 'would + verb'], ['wouldhave', 'would have + V3']];
+  var PARTNER = { '2': 'will', '1': 'would', '0': 'wouldhave' };
+  function whyNot(i, r) {
+    if (i === '2' && (r === 'would' || r === 'wouldhave')) return 'A present if-verb says REAL, but would says IMAGINED. The two halves must agree.';
+    if (i === '2' && r === 'past') return 'A real result can’t come before its cause.';
+    if (i === '0') return 'Past perfect after if means an imagined past, so the result needs would, could or might.';
+    return 'That pair of forms is not on the map.';
+  }
+  /* meaning → tense: T.Chris's decision tree, with the path for this sentence lit */
+  function tree(s, d) {
+    var pc = COL[d.col], im = d.im, k = d.k, rp = !im && s.it === 'P', cert = k === 'R-N-N', cp = im && s.it !== 'P', rnp = s.rt !== 'P', rk = s.rt === 'P' ? 'P' : 'N';
+    var o = '<svg viewBox="0 0 400 338" role="img" aria-label="Decision tree: from meaning to conditional number"><g font-family="Nunito" font-weight="800">';
+    function edge(key, path, on, lab, lx, ly) {
+      var w = lab.length * 6 + 14, s2 = '<g class="tm-br" data-key="' + key + '" style="cursor:pointer"><path d="' + path + '" fill="none" stroke="' + (on ? pc : 'var(--line)') + '" stroke-width="' + (on ? 4 : 2.5) + '" stroke-linejoin="round" stroke-linecap="round"/>';
+      if (lab.length > 3) s2 += '<rect x="' + (lx - w / 2) + '" y="' + (ly - 11) + '" width="' + w + '" height="22" rx="11" fill="' + (on ? pc : 'var(--card)') + '" stroke="' + (on ? pc : 'var(--line)') + '" stroke-width="1.5"/>';
+      return s2 + '<text x="' + lx + '" y="' + (ly + 4) + '" text-anchor="middle" font-size="11.5" fill="' + (lab.length > 3 ? (on ? 'var(--card)' : 'var(--mute)') : (on ? pc : 'var(--mute)')) + '">' + lab + '</text></g>';
+    }
+    function node(x, y, w, a, b, on) {
+      return '<rect x="' + (x - w / 2) + '" y="' + (y - 19) + '" width="' + w + '" height="38" rx="16" fill="' + (on ? 'var(--card)' : 'var(--soft)') + '" stroke="' + (on ? pc : 'var(--line)') + '" stroke-width="' + (on ? 3 : 1.5) + '"/>' +
+        (a ? '<text x="' + x + '" y="' + (y - 3) + '" text-anchor="middle" font-size="10.5" fill="var(--mute)">' + a + '</text><text x="' + x + '" y="' + (y + 11) + '" text-anchor="middle" font-size="12.5" fill="' + (on ? 'var(--ink)' : 'var(--mute)') + '">' + b + '</text>'
+           : '<text x="' + x + '" y="' + (y + 5.5) + '" text-anchor="middle" font-family="Baloo 2" font-size="16" fill="var(--ink)">' + b + '</text>');
+    }
+    function leaf(y, lab, on, key) {
+      return '<g class="tm-br tm-leaf" data-key="' + key + '" style="cursor:pointer"><rect x="330" y="' + (y - 15) + '" width="68" height="30" rx="15" fill="' + (on ? pc : 'var(--card)') + '" stroke="' + (on ? pc : 'var(--line)') + '" stroke-width="2"/><text x="364" y="' + (y + 5) + '" text-anchor="middle" font-family="Baloo 2" font-size="13.5" fill="' + (on ? 'var(--card)' : 'var(--mute)') + '">' + lab + '</text></g>';
+    }
+    var yes = !im && !rp;
+    o += edge(im ? 'R-F-F' : k, 'M44 153 V57 H90', !im, 'Yes · real', 44, 108) + edge(im ? k : 'I-N-N', 'M44 191 V230 H90', im, 'No · unreal', 46, 211);
+    o += edge('R-F-F', 'M174 57 H222 V31 H330', yes && !cert, 'No · uncertain', 276, 31) + edge('R-N-N', 'M174 57 H222 V84 H330', cert, 'Yes · certain', 276, 84);
+    o += edge('I-N-' + rk, 'M132 211 V172 H224', cp, 'Yes · present', 150, 190) + edge('I-P-' + rk, 'M132 249 V287 H224', im && !cp, 'No · past', 150, 270);
+    o += edge('I-N-N', 'M312 172 H321 V146 H330', cp && rnp, 'Yes', 316, 138) + edge('I-N-P', 'M312 172 H321 V199 H330', cp && !rnp, 'No', 316, 214);
+    o += edge('I-P-N', 'M312 287 H321 V260 H330', im && !cp && rnp, 'Yes', 316, 252) + edge('I-P-P', 'M312 287 H321 V314 H330', im && !cp && !rnp, 'No', 316, 330);
+    o += node(44, 172, 72, '', 'Real?', true) + node(132, 57, 84, 'Result:', 'certain?', !im) + node(132, 230, 84, 'Cause:', 'present?', im) + node(268, 172, 88, 'Result:', 'now / future?', cp) + node(268, 287, 88, 'Result:', 'present?', im && !cp);
+    o += leaf(31, '1st', yes && !cert, 'R-F-F') + leaf(84, '0', cert, 'R-N-N') + leaf(146, '2nd', cp && rnp, 'I-N-N') + leaf(199, 'Mixed 2/3', cp && !rnp, 'I-N-P') + leaf(260, 'Mixed 3/2', im && !cp && rnp, 'I-P-N') + leaf(314, '3rd', im && !cp && !rnp, 'I-P-P');
     return o + '</g></svg>';
   }
 
@@ -223,7 +265,7 @@
   window.TenseMap = {
     routes: ROUTES, derive: derive,
     run: function (app, H, start) {
-      var s = { re: 'I', it: 'N', rt: 'N', mo: 0, im: 0, rm: 0 }, pin = null, msg = '', mi = -1, solved = {};
+      var s = { re: 'I', it: 'N', rt: 'N', mo: 0, im: 0, rm: 0 }, pin = null, msg = '', mi = -1, solved = {}, dir = 'M';
       function setKey(k) { var p = k.split('-'); s.re = p[0]; s.it = p[1]; s.rt = p[2]; s.im = 0; s.rm = 0; }
       if (CANON[start]) setKey(CANON[start]);
       function tryMove(n) { /* n = partial state; refuse blocked routes with a reason */
@@ -240,18 +282,27 @@
         var d = derive(s), seg = function (name, cur, opts) { return '<div class="seg" data-seg="' + name + '">' + opts.map(function (o) { return '<button class="' + (o[0] === cur ? 'on' : '') + (o[2] ? ' lock' : '') + '" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>'; };
         var times = function (which) { return ['P', 'N', 'F'].map(function (t) { var k = which === 'it' ? null : s.re + '-' + s.it + '-' + t; return [t, TNAME[t] + (k && !ROUTES[k] ? ' 🔒' : ''), k && !ROUTES[k]]; }); };
         var o = H.back('#/lab', 'Workshop') + '<div class="card tm"><div class="eyebrow">Numbers · tenses · real or imagined · time markers</div><h1>🗺️ Time-Shift Board</h1>' +
-          '<p>Every conditional is three choices: <b>real or imagined</b>, <b>when the IF half is</b>, and <b>when the RESULT is</b>. Change one, and watch what moves.</p>';
+          '<div class="tm-dir" role="group" aria-label="Direction"><button class="' + (dir === 'M' ? 'on' : '') + '" data-dir="M"><b>Meaning → tense</b><small>I’m writing: I know what I mean</small></button><button class="' + (dir === 'T' ? 'on' : '') + '" data-dir="T"><b>Tense → meaning</b><small>I’m reading: I see the verbs</small></button></div>' +
+          '<p>' + (dir === 'M' ? 'Answer the questions about your <b>meaning</b>. The tree gives the number, and the board shows the tenses to write.' : 'Choose the <b>verb forms</b> you can see. The board shows the number, and the time and reality they mean.') + '</p>';
         if (mi >= 0) o += '<div class="truthbox sit"><b>Mission ' + (mi + 1) + ' of ' + MISSIONS.length + '.</b> ' + H.esc(MISSIONS[mi][0]) + ' <span class="row" style="margin-top:6px"><button class="btn sm" id="tm-check">Check my board</button><button class="btn sec sm" id="tm-quit">Leave missions</button></span></div>';
-        o += '<div class="tm-ctl"><b>Number</b><div class="tm-pick" role="group" aria-label="Conditional number">' + CHIPS.map(function (c) { return '<button class="' + (d.ro.chip === c[0] ? 'on' : '') + '" data-k="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>' +
-          '<b>Real?</b>' + seg('re', s.re, [['R', 'Real'], ['I', 'Imagined']]) +
-          '<b>IF half: when?</b>' + seg('it', s.it, times('it')) + '<b>RESULT: when?</b>' + seg('rt', s.rt, times('rt')) +
-          '<b>Modal</b>' + seg('mo', d.modal ? String(s.mo) : '-', MOD[s.re].map(function (m, i) { return [String(i), m]; })) + '</div>';
+        var chips = '<b>Number</b><div class="tm-pick" role="group" aria-label="Conditional number">' + CHIPS.map(function (c) { return '<button class="' + (d.ro.chip === c[0] ? 'on' : '') + '" data-k="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>';
+        var modal = '<b>Modal</b>' + seg('mo', d.modal ? String(s.mo) : '-', MOD[s.re].map(function (m, i) { return [String(i), m]; }));
+        if (dir === 'M') {
+          o += '<div class="viz">' + tree(s, d) + '<div class="cap">Tap an answer or a number.' + (!d.im && s.it === 'P' ? ' <b>This sentence is a real past one, which is beyond the tree.</b>' : '') + '</div></div>' +
+            '<div class="tm-ctl"><b>Real?</b>' + seg('re', s.re, [['R', 'Real'], ['I', 'Imagined']]) +
+            '<b>Cause (IF): when?</b>' + seg('it', s.it, times('it')) + '<b>Result: when?</b>' + seg('rt', s.rt, times('rt')) + modal + '</div>';
+        } else {
+          var same = FORMS[d.istop + '|' + d.rform];
+          o += '<div class="tm-ctl">' + chips + '<b>IF verb</b>' + seg('fi', String(d.istop), IFORM) + '<b>RESULT verb</b>' + seg('fr', d.rform, RFORM.map(function (r) { return [r[0], r[1].replace('will', MOD.R[s.mo]).replace('would', MOD.I[s.mo]), !FORMS[d.istop + '|' + r[0]]]; })) + modal + '</div>';
+          o += '<div class="tm-means"><b>These forms mean:</b> <span class="pill">' + (d.im ? 'IMAGINED' : 'REAL') + '</span><span class="pill">cause: ' + TNAME[s.it].toLowerCase() + '</span><span class="pill">result: ' + TNAME[s.rt].toLowerCase() + '</span>' +
+            (same.length > 1 ? '<div class="row" style="margin-top:6px"><small>The same forms fit ' + same.length + ' meanings. The <u class="tmk">time marker</u> decides:</small>' + same.map(function (k) { var p = k.split('-'); return '<button class="btn sec sm' + (k === d.k ? ' on' : '') + '" data-same="' + k + '">' + TNAME[p[1]].toLowerCase() + ' → ' + TNAME[p[2]].toLowerCase() + '</button>'; }).join('') + '</div>' : '') + '</div>';
+        }
         if (msg) o += '<p class="tm-msg">' + H.esc(msg) + '</p>';
         o += '<h2 style="margin-top:10px"><span class="tm-badge" style="background:' + COL[d.col] + '">' + (d.ro.chip ? (d.ro.chip.charAt(0) === 'm' ? 'M' : d.ro.chip) : '•') + '</span> ' + H.esc(d.ro.name) + (d.ro.c1 ? ' <span class="pill">C1</span>' : '') + '</h2>';
         if (pin) o += '<div class="tm-cmp"><small>📌 Pinned</small><div class="sentence sm">' + H.fmt(pin.d.html) + '</div><small>Now</small></div>';
         o += '<div class="sentence">' + (pin ? diffHtml(pin.d.plain, d.plain, H.esc) : H.fmt(d.html)) + '</div>';
         if (pin) o += '<p class="tm-msg">Changed: ' + H.esc(changed(pin, s, d)) + '</p>';
-        o += '<div class="row"><span class="pill">' + H.esc(d.ro.pat) + '</span><span class="pill">if: ' + d.itense + '</span><span class="pill">result: ' + H.esc(d.rtense) + '</span></div>' +
+        o += (dir === 'M' ? '<div class="row"><small>So you write:</small><span class="pill">' + H.esc(d.ro.pat) + '</span><span class="pill">if: ' + d.itense + '</span><span class="pill">result: ' + H.esc(d.rtense) + '</span></div>' : '') +
           '<div class="truthbox" style="margin-top:10px">' + H.esc(d.truth) + '</div>' +
           '<div class="viz">' + board(s, d, pin) + '<div class="cap">Tap a token to change its <u class="tmk">time marker</u>. Tap <b>+</b> to move the RESULT. The <b>IF</b> verb steps back by sliding one stop left. The <b>RESULT</b> steps back inside its modal (will → would).</div></div>' +
           '<div class="pager"><button class="btn sec" id="tm-pin">' + (pin ? '📌 Unpin' : '📌 Pin to compare') + '</button><button class="btn sec" id="tm-mis">🎯 Missions</button></div>' +
@@ -260,7 +311,15 @@
         app.innerHTML = o;
         var $$ = function (q) { return Array.prototype.slice.call(app.querySelectorAll(q)); };
         $$('.tm-pick button, .tm-arrow').forEach(function (b) { b.onclick = function () { setKey(CANON[b.getAttribute('data-k')]); msg = ''; H.sfx('tap'); draw(); }; });
-        $$('[data-seg] button').forEach(function (b) { b.onclick = function () { var n = b.parentNode.getAttribute('data-seg'), v = b.getAttribute('data-v'), m = {}; if (n === 'mo') { if (!d.modal) { msg = 'This result has no modal: it is a plain ' + d.rtense + '.'; return draw(); } s.mo = +v; msg = ''; H.sfx('tap'); return draw(); } m[n] = v; tryMove(m); }; });
+        $$('[data-seg] button').forEach(function (b) { b.onclick = function () { var n = b.parentNode.getAttribute('data-seg'), v = b.getAttribute('data-v'), m = {}; if (n === 'fi' || n === 'fr') {
+            var fi = n === 'fi' ? v : String(d.istop), fr = n === 'fr' ? v : d.rform, list = FORMS[fi + '|' + fr];
+            if (!list && n === 'fi') { msg = 'The RESULT moved too: ' + whyNot(fi, fr); fr = PARTNER[fi]; list = FORMS[fi + '|' + fr]; }
+            else if (!list) { msg = '🔒 ' + whyNot(fi, fr); H.sfx('bad'); return draw(); } else msg = '';
+            var keep = list.filter(function (x) { return x.split('-')[1] === s.it; })[0] || list[0]; setKey(keep); H.sfx('tap'); return draw();
+          }
+          if (n === 'mo') { if (!d.modal) { msg = 'This result has no modal: it is a plain ' + d.rtense + '.'; return draw(); } s.mo = +v; msg = ''; H.sfx('tap'); return draw(); } m[n] = v; tryMove(m); }; });
+        $$('.tm-dir button').forEach(function (b) { b.onclick = function () { dir = b.getAttribute('data-dir'); msg = ''; H.sfx('tap'); draw(); }; });
+        $$('.tm-br, [data-same]').forEach(function (g) { g.onclick = function () { setKey(g.getAttribute('data-key') || g.getAttribute('data-same')); msg = ''; H.sfx('tap'); draw(); }; });
         $$('.tm-slot').forEach(function (g) { g.onclick = function () { tryMove({ rt: g.getAttribute('data-t') }); }; });
         $$('.tm-tok-i').forEach(function (g) { g.onclick = function () { s.im++; H.sfx('tap'); draw(); }; });
         $$('.tm-tok-r').forEach(function (g) { g.onclick = function () { s.rm++; H.sfx('tap'); draw(); }; });
