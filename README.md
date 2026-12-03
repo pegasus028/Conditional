@@ -1,0 +1,66 @@
+# The Map of Maybe
+
+A self-study app on English conditional sentences, from zero conditional to CEFR C1, built for Mikii by T.Chris.
+It covers all the grammar in Gateway to the World B2 Unit 6 (zero, first, second and third conditionals, *unless, as long as, provided / providing (that), in case*, *I wish / If only*) and goes on to mixed conditionals, other connectors, inversion and hidden conditions.
+
+Live: https://pegasus028.github.io/Conditional/ · Hub game: https://pegasus028.github.io/Conditional/hub/
+
+## How it works
+
+The storybook is the map. Each of the ten chapters is one stop on the journey:
+read the chapter → learn the lesson → practise → play the Workshop game → win the sticker.
+
+| Stop | Chapter | Grammar |
+|---|---|---|
+| 1 | Yai's Kitchen | zero conditional |
+| 2 | The Plan | first conditional, time clauses |
+| 3 | Mum's Bargain | unless, as long as, provided, in case |
+| 4 | The Daydream | second conditional and the true meaning of the past form |
+| 5 | The Wishing Bridge | I wish / If only (now) |
+| 6 | The Storm | third conditional, regrets |
+| 7 | The Crossroads | mixed 3/2 and mixed 2/3 |
+| 8 | The Lantern Gates | even if, suppose, what if, otherwise, whether or not |
+| 9 | The Letter | inversion, but for / without, the distance family |
+| 10 | The Whole Map | choosing well, IELTS use |
+
+Workshop tools (visual): the Two Dials Machine, the Path Finder decision tree, the Step-Back Staircase, Build-a-Verb, the Two-Pin Timeline, sorting labs and sentence builders.
+Tests: a Unit 6 Grammar Check in the coursebook's shape, the C1 Summit, and three writing tasks with a pattern checker.
+Progress is saved on the device only (`localStorage` key `mapofmaybe.v1`). "Copy my report" on the Me page gives a text summary for LINE.
+
+## Files
+
+```
+index.html, app.css, app.js   the shell and engine (no content inside)
+lab.js                        the Workshop game engines
+speech.js                     turns lesson and story text into read-aloud text
+data/lessons.js               stops and the 13 lessons with their questions
+data/games.js                 Workshop games, Two Dials data, decision tree
+data/story.js                 the storybook
+data/tests.js                 the two tests and the writing tasks
+data/tts.js                   list of recorded read-aloud clips (generated)
+audio/tts/                    the recorded clips
+hub/                          the 3D hub island (three.js, MIT licence in hub/vendor)
+tools/                        checks and the recording script
+```
+
+## Editing content
+
+- Multiple-choice items: write the **correct answer first** in `o`; the app shuffles.
+- Typed items: list accepted answers in `acc`, lower case, full forms only (a student's `'d` is expanded by the checker).
+- Colour marks in text: `{r|real}` green, `{a|imagined now}` amber, `{p|imagined past}` red, `{c|connector}` violet.
+- Story lines the reader can tap: `[[sentence|label|note]]`.
+- After any change run `node tools/validate.js`, then `node tools/flow.js` with a local server on port 8110 (`python3 -m http.server 8110`).
+- Change the `?v=` value in `index.html` so browsers load the new files.
+
+## Read-aloud
+
+The 🔊 buttons play a recorded clip when `data/tts.js` lists one, and the device's British English voice when it does not.
+To record the clips in Microsoft Sonia (British English): `pip install edge-tts`, then `python tools/make-audio.py`, then commit `audio/` and `data/tts.js`.
+
+## The Hub
+
+`hub/` is a small 3D island with one portal for each app. To add, remove or re-order portals, edit `hub/portals.js` only.
+
+## Story pictures
+
+Scenes are drawn with emoji for now. To use real illustrations, save them in `art/story/` and add `img: "art/story/<file>.webp"` to the page's `scene` in `data/story.js`.

@@ -104,7 +104,7 @@
         if (!r.have && pick.h) return 'The result is about now, so it needs no past ticket.';
         if (pick.h && pick.v !== 2) return 'After have, use V3 (the past participle).';
         if (!pick.h && pick.v !== 0) return 'After the modal, use the base verb.';
-        if (r.modal.indexOf(pick.m) < 0) return 'The form is fine, but read the situation again. Maybe → might. Ability → could. Sure result → would.';
+        if (r.modal.indexOf(pick.m) < 0) return 'The form is fine, but read the situation again: which meaning does it ask for?';
         return '';
       }
       function draw(msg) {

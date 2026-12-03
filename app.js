@@ -9,7 +9,6 @@
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   /* {r|text} colour markup → spans */
   var fmt = function (s) { return String(s).replace(/\{([rapc])\|([^}]*)\}/g, '<span class="$1">$2</span>'); };
-  var plain = function (s) { var d = document.createElement('div'); d.innerHTML = fmt(s).replace(/\[\[([^|\]]*)\|[^\]]*\]\]/g, '$1'); return d.textContent.replace(/\s+/g, ' ').trim(); };
   var shuffle = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
   var today = function () { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
 
@@ -42,8 +41,7 @@
   }
 
   /* ───────── read-aloud: recorded Sonia clip first, browser voice as the fallback ───────── */
-  function ttsNorm(t) { return String(t).replace(/\s+/g, ' ').trim(); }
-  function ttsKey(t) { t = ttsNorm(t); var h = 0x811c9dc5; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); }
+  var ttsNorm = window.SPEECH.norm, ttsKey = window.SPEECH.key;
   var TTS = window.TTS || { keys: [], dir: 'audio/tts/' }, curAudio = null, voice = null;
   function pickVoice() { if (!window.speechSynthesis) return; var v = speechSynthesis.getVoices(); var pref = [/Sonia/i, /Libby|Maisie|Hollie|Serena|Kate|Google UK English Female/i]; voice = null; pref.forEach(function (re) { if (!voice) voice = v.filter(function (x) { return re.test(x.name) && /en[-_]GB/i.test(x.lang); })[0]; }); if (!voice) voice = v.filter(function (x) { return /en[-_]GB/i.test(x.lang); })[0] || null; }
   if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
@@ -57,7 +55,6 @@
   }
   $('#pl-stop').onclick = stopSpeak;
   $('#pl-pause').onclick = function () { if (curAudio) { if (curAudio.paused) { curAudio.play(); this.textContent = '⏸'; } else { curAudio.pause(); this.textContent = '▶'; } } else if (window.speechSynthesis) { if (speechSynthesis.paused) { speechSynthesis.resume(); this.textContent = '⏸'; } else { speechSynthesis.pause(); this.textContent = '▶'; } } };
-  window.MM_ttsKey = ttsKey;
 
   /* ───────── progress helpers ───────── */
   var STOPS = window.STOPS, LESSONS = window.LESSONS, GAMES = window.GAMES, STORY = window.STORY, TESTS = window.TESTS;
@@ -205,7 +202,7 @@
     app.innerHTML = o2;
     if (!S.pages[n + '-' + p]) { S.pages[n + '-' + p] = 1; addXP(5); touchStreak(); checkBadges(); }
     $$('.tapline').forEach(function (el) { var f = function () { $('#pop').innerHTML = '<div class="pop"><b>' + el.getAttribute('data-k') + '</b><br>' + esc(el.getAttribute('data-t')) + '</div>'; var id = el.getAttribute('data-id'); if (!S.taps[id]) { S.taps[id] = 1; el.classList.add('seen'); addXP(2); } sfx('tap'); }; el.onclick = f; el.onkeydown = function (e) { if (e.key === 'Enter') f(); }; });
-    $('[data-listen]').onclick = function () { speak($('.storytext').textContent); };
+    $('[data-listen]').onclick = function () { speak(window.SPEECH.page(pg)); };
   };
 
   /* ── lesson ── */
@@ -223,11 +220,8 @@
     o += '<div class="pager"><span></span><a class="btn" href="#/quiz/' + id + '">Practise 🎯</a></div></div>';
     app.innerHTML = o;
     if (!S.read[id]) { S.read[id] = 1; addXP(10); touchStreak(); }
-    $('[data-listen]').onclick = function () { speak(lessonSpeech(L)); };
+    $('[data-listen]').onclick = function () { speak(window.SPEECH.lesson(L)); };
   };
-  function lessonSpeech(L) { return ttsNorm(L.title + '. ' + L.idea + ' ' + L.explain.filter(function (p) { return p.indexOf('<table') !== 0; }).map(plain).join(' ')); }
-  window.MM_lessonSpeech = lessonSpeech; window.MM_plain = plain;
-
   /* ── typed-answer checker ── */
   function norm(s) { return String(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/[.,!?;]+/g, ' ').replace(/\s+/g, ' ').trim(); }
   function expand(s) {

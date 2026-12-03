@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>The Hub · all my learning apps</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏝️</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#7fd0ff;font-family:Nunito,system-ui,sans-serif;color:#14263a;touch-action:none;-webkit-user-select:none;user-select:none}
+  [hidden]{display:none!important}
+  canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .hud{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;z-index:5}
+  .hud>*{pointer-events:auto}
+  .pill{background:#fff;border:3px solid #14263a;border-radius:99px;padding:6px 14px;font:800 1rem "Baloo 2",sans-serif;box-shadow:0 4px 0 #14263a33;text-decoration:none;color:#14263a;cursor:pointer}
+  .tip{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#14263acc;color:#fff;border-radius:99px;padding:6px 16px;font-weight:700;font-size:.85rem;z-index:4;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+  .card{position:fixed;left:50%;bottom:calc(60px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#fff;border:4px solid #14263a;border-radius:22px;padding:14px 18px;z-index:6;text-align:center;min-width:250px;max-width:88vw;box-shadow:0 8px 0 #14263a33}
+  .card h2{margin:0;font:800 1.5rem "Baloo 2",sans-serif}
+  .card p{margin:2px 0 10px;font-weight:700;color:#5a6b7d}
+  .go{display:inline-block;background:#0b8f63;color:#fff;border:0;border-radius:14px;padding:10px 26px;font:800 1.15rem "Baloo 2",sans-serif;text-decoration:none;box-shadow:0 4px 0 #06563b;cursor:pointer}
+  .stick{position:fixed;left:22px;bottom:calc(70px + env(safe-area-inset-bottom,0px));width:120px;height:120px;border-radius:50%;background:#ffffff55;border:3px solid #ffffffaa;z-index:5;display:none}
+  .stick i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fff;border:3px solid #14263a}
+  .jump{position:fixed;right:26px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:84px;height:84px;border-radius:50%;background:#f2b705;border:4px solid #14263a;font:800 1.05rem "Baloo 2",sans-serif;z-index:5;display:none;box-shadow:0 5px 0 #14263a55}
+  @media (pointer:coarse){ .stick,.jump{display:block} .tip{display:none} }
+  #list{position:fixed;inset:60px 10px 10px;background:#fff;border:4px solid #14263a;border-radius:22px;z-index:8;overflow:auto;padding:14px;touch-action:pan-y}
+  #list h2{font:800 1.4rem "Baloo 2",sans-serif;margin:0 0 8px}
+  #list a{display:block;border:3px solid var(--pc);border-left-width:14px;border-radius:14px;padding:8px 12px;margin-bottom:8px;text-decoration:none;color:#14263a}
+  #list a b{font:800 1.15rem "Baloo 2",sans-serif;display:block} #list a span{color:#5a6b7d;font-weight:700;font-size:.9rem}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud"><a class="pill" href="../">← Map of Maybe</a><span style="display:flex;gap:8px"><span class="pill">🪙 <b id="coins">0</b></span><button class="pill" id="listb">☰ List</button></span></div>
+<div class="tip" id="tip">Move: W A S D or arrows · Jump: Space · Look: drag · Walk into a portal</div>
+<div class="stick" id="stick"><i></i></div><button class="jump" id="jump">JUMP</button>
+<div class="card" id="card" hidden><h2 id="cn"></h2><p id="ct"></p><a class="go" id="cg" href="#">Enter ▶</a></div>
+<div id="list" hidden></div>
+<script src="vendor/three.min.js"></script>
+<script src="portals.js?v=2026-12-03b"></script>
+<script src="hub.js?v=2026-12-03b"></script>
+</body>
+</html>

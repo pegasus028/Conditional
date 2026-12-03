@@ -93,7 +93,7 @@ window.LESSONS = {
       { t: "mc", k: "m", q: "Mint is sure Mum will come home tonight. Which sentence fits best?", o: ["When Mum gets home, I’ll ask her about the fair.", "If Mum gets home, I’ll ask her about the fair.", "If Mum got home, I’d ask her about the fair.", "When Mum will get home, I’ll ask her about the fair."], h: "If = maybe. Which word shows you expect it?", w: "She expects it, so ‘when’. And the present form follows when, not will." },
       { t: "mc", k: "m", q: "“If you carry the ice, I’ll carry the rice.” What is the speaker doing?", o: ["Making a deal to share the work.", "Describing a daily habit.", "Regretting a past mistake.", "Giving a science fact."], h: "Each girl gets one job. What do we call that kind of offer?", w: "A first conditional is often a deal: you do this, I’ll do that." },
       { t: "mc", k: "f", q: "If it ___ on Saturday, we’ll move the stall under the roof.", o: ["rains", "will rain", "would rain", "rained"], h: "IF takes a photo. Which form is the photo?", w: "Future time, but the if-half stays in the present: rains." },
-      { t: "gap", k: "f", q: "We’ll start cooking as soon as Fah ___ (arrive) tomorrow morning.", acc: ["arrives"], h: "‘as soon as’ follows the same rule as ‘if’.", w: "After as soon as, use the present for the future: arrives." },
+      { t: "gap", k: "f", q: "We’ll start cooking as soon as Fah ___ (arrive) tomorrow morning.", acc: ["arrives", "has arrived"], h: "‘as soon as’ follows the same rule as ‘if’.", w: "After as soon as, use the present for the future: arrives." },
       { t: "mc", k: "f", q: "If the mangoes aren’t ripe by Friday, we ___ papaya instead. We haven’t decided.", o: ["might use", "might used", "would have used", "had used"], h: "‘We haven’t decided’ = maybe. Which modal means maybe?", w: "might + base verb shows a possible result in the future." },
       { t: "gap", k: "f", q: "If you ___ (not hurry), you’ll miss the 7.15 bus.", acc: ["don't hurry", "do not hurry"], h: "The result has ’ll. So what goes in the if-half?", w: "Present after if, even for the future: don’t hurry." },
       { t: "mc", k: "f", q: "Which sentence is correct?", o: ["I’ll message you when the rice is ready.", "I’ll message you when the rice will be ready.", "I message you when the rice will be ready.", "I’d message you when the rice will be ready."], h: "Find the half with ‘when’. It follows the photo rule.", w: "Present after when; will only in the result half." }
@@ -128,7 +128,7 @@ window.LESSONS = {
     deeper: [
       "<b>unless</b> does not work when the thing <i>not</i> happening is the cause: <i>I’ll be upset if she doesn’t come</i> (not: <s>unless she comes</s>).",
       "<b>in case of</b> + noun is a notice word meaning ‘if there is’: <i>In case of fire, use the stairs.</i>",
-      "From most to least formal: <i>on condition that</i> → <i>provided / providing that</i> → <i>as long as</i> → <i>so long as</i>."
+      "From most to least formal: <i>on condition that</i> → <i>provided / providing that</i> → <i>as long as / so long as</i>."
     ],
     items: [
       { t: "mc", k: "m", q: "“Take a raincoat in case it rains.” When should you take the raincoat?", o: ["Now, before you know about the rain.", "Only after the rain has started.", "Never, because it won’t rain.", "Later, when the rain has stopped."], h: "Use the umbrella test. Do you wait for the rain?", w: "in case = a precaution. You act first, because the thing might happen." },
@@ -139,7 +139,7 @@ window.LESSONS = {
       { t: "mc", k: "f", q: "You won’t finish in time ___ you start early.", o: ["unless", "in case", "as long as", "provided that"], h: "Try ‘except if you start early’. Does it fit?", w: "Starting early is the only thing that can save you: unless = except if." },
       { t: "mc", k: "f", q: "Which sentence is correct?", o: ["Unless you hurry, we’ll miss the bus.", "Unless you don’t hurry, we’ll miss the bus.", "Unless you will hurry, we’ll miss the bus.", "Unless you hurried, we’ll miss the bus."], h: "unless already has ‘not’ inside it. And it follows the if-rules.", w: "unless + present, with no extra negative and no will." },
       { t: "kwt", k: "f", q: "You can’t come in if you don’t have a ticket.", kw: "UNLESS", pre: "You can’t come in", post: "a ticket.", acc: ["unless you have", "unless you have got", "unless you've got"], h: "unless = if … not. So the verb after unless is positive.", w: "if you don’t have → unless you have." },
-      { t: "kwt", k: "f", q: "Bring a power bank because your phone might die.", kw: "CASE", pre: "Bring a power bank", post: "dies.", acc: ["in case your phone"], h: "‘because … might’ is a precaution. Present form after the connector.", w: "because it might die → in case it dies. Present, not will or might." },
+      { t: "kwt", k: "f", q: "Bring a power bank because your phone might die.", kw: "CASE", pre: "Bring a power bank", post: "dies.", acc: ["in case your phone", "just in case your phone", "in case the phone"], h: "‘because … might’ is a precaution. Present form after the connector.", w: "because it might die → in case it dies. Present, not will or might." },
       { t: "kwt", k: "f", q: "You can borrow my bike, but only if you bring it back by six.", kw: "LONG", pre: "You can borrow my bike", post: "it back by six.", acc: ["as long as you bring", "so long as you bring"], h: "Which three-word connector contains ‘long’ and means ‘only if’?", w: "but only if → as long as + present." }
     ]
   },
@@ -159,7 +159,7 @@ window.LESSONS = {
     uses: [
       ["Dreams and imagined situations", "If I had a food truck, I’d drive it to the beach."],
       ["Advice", "If I were you, I’d go to bed early tonight."],
-      ["A future you see as unlikely", "If we won first prize, we’d go to Chiang Mai."],
+      ["A future you are only dreaming about", "If we won first prize, we’d go to Chiang Mai."],
       ["Gentle suggestions", "If we moved the table, would that help?"],
       ["Imagining a different present", "If the stall were bigger, we could sell drinks too."]
     ],
@@ -181,7 +181,7 @@ window.LESSONS = {
       { t: "gap", k: "f", q: "We only have one small table. If we ___ (have) a bigger one, we could sell drinks too.", acc: ["had"], h: "The truth line is in the first sentence. Step back once.", w: "Not real now → have steps back to had." },
       { t: "mc", k: "f", q: "I’m not tall enough. If I were taller, I ___ reach the top shelf.", o: ["could", "can", "will", "could have"], h: "The if-half is imagined now. Which word means ‘would be able to’?", w: "can steps back to could. ‘could have’ would be about the past." },
       { t: "gap", k: "f", q: "It’s a pity my cousin lives so far away. If she ___ (live) nearer, we’d see her every weekend.", acc: ["lived"], h: "She lives far away (real). Now imagine the opposite.", w: "Imagined now → one step back: live → lived." },
-      { t: "gap", k: "f", q: "If I were you, I ___ (not worry) about tomorrow.", acc: ["wouldn't worry", "would not worry"], h: "Advice with ‘If I were you’. What goes in the result?", w: "Past form after if pairs with would: wouldn’t worry." },
+      { t: "gap", k: "f", q: "If I were you, I ___ (not worry) about tomorrow.", acc: ["wouldn't worry", "would not worry", "shouldn't worry", "should not worry"], h: "Advice with ‘If I were you’. What goes in the result?", w: "Past form after if pairs with would: wouldn’t worry." },
       { t: "mc", k: "f", q: "Imagine this: you find a wallet on the BTS tomorrow. What ___ you do if that happened?", o: ["would", "will", "did", "do"], h: "‘Imagine’ and ‘happened’ show which road you are on.", w: "An imagined situation: past form after if, would in the question." }
     ]
   },
@@ -235,9 +235,9 @@ window.LESSONS = {
     pattern: [["I wish / If only", "c"], ["past form", "a"], ["·", ""], ["I wish + person +", "c"], ["would + verb", "a"]],
     explain: [
       "{c|I wish} / {c|If only} + {a|past form} = I want <b>now</b> to be different. <i>I wish we {a|had} a bigger table.</i> Truth line: we don’t. <i>If only</i> means the same, with more feeling.",
-      "With <i>be</i>, write <b>were</b>: <i>I wish I {a|were} taller.</i> In speech <i>was</i> is common, and your coursebook accepts both.",
+      "With <i>be</i>, write <b>were</b>: <i>I wish I {a|were} faster.</i> In speech <i>was</i> is common, and your coursebook accepts both.",
       "{c|I wish} + person + {a|would} + verb = I want someone (or something) to <b>change what they do</b>. You are often annoyed: <i>I wish you {a|would stop} humming.</i> <i>I wish it {a|would stop} raining.</i>",
-      "Don’t use <i>would</i> about yourself or about a state: <s>I wish I would be taller</s> → <i>I wish I were taller.</i>",
+      "Don’t use <i>would</i> about yourself or about a state: <s>I wish I would be faster</s> → <i>I wish I were faster.</i>",
       "<i>I wish I {a|could} swim</i> = I can’t, and I’m sorry about it.",
       "<b>hope</b> stays on the real road, because the thing is still possible: <i>I hope it {r|stays} dry tomorrow.</i> <b>wish</b> is for the imagined road."
     ],
@@ -251,7 +251,7 @@ window.LESSONS = {
     watch: [
       ["I wish I have a bigger room.", "I wish I had a bigger room.", "Not real now → past form after wish."],
       ["I wish he will stop shouting.", "I wish he would stop shouting.", "will steps back to would after wish."],
-      ["I wish I would be taller.", "I wish I were taller.", "would is for other people’s actions, not your own state."],
+      ["I wish I would be faster.", "I wish I were faster.", "would is for other people’s actions, not your own state."],
       ["I wish it doesn’t rain tomorrow.", "I hope it doesn’t rain tomorrow.", "Still possible → hope + present."]
     ],
     deeper: [
@@ -260,13 +260,13 @@ window.LESSONS = {
     ],
     items: [
       { t: "mc", k: "m", q: "“I wish we had a bigger table.” What is true?", o: ["Their table is small.", "Their table was small last year.", "They are buying a big table.", "Their table is big enough."], h: "Write the truth line. What time is it about?", w: "wish + past form = a wish about now. In reality the table is small." },
-      { t: "mc", k: "m", q: "“I wish you would stop humming.” How does the speaker feel?", o: ["Annoyed by something Bua keeps doing.", "Sorry about something she did yesterday.", "Pleased that Bua has stopped.", "Unsure whether Bua is humming."], h: "wish + would is about someone else’s behaviour.", w: "wish + would = I want you to change what you do. It often shows annoyance." },
+      { t: "mc", k: "m", q: "Mint says to Bua: “I wish you would stop humming.” How does Mint feel?", o: ["Annoyed by something Bua keeps doing.", "Sorry about something she did yesterday.", "Pleased that Bua has stopped.", "Unsure whether Bua is humming."], h: "wish + would is about someone else’s behaviour.", w: "wish + would = I want you to change what you do. It often shows annoyance." },
       { t: "mc", k: "m", q: "The fair is tomorrow and the weather could be fine. Which sentence is right?", o: ["I hope it stays dry tomorrow.", "I wish it stays dry tomorrow.", "I wish it will stay dry tomorrow.", "I hope it stayed dry tomorrow."], h: "Is a dry day still possible? Then stay on the real road.", w: "A real possibility takes hope + present. wish is for imagined situations." },
       { t: "mc", k: "f", q: "It’s so hot today. If only the sun ___ so strong!", o: ["weren’t", "isn’t", "won’t be", "wouldn’t have been"], h: "If only works like wish. The time is today.", w: "A wish about now → past form: weren’t." },
       { t: "gap", k: "f", q: "I can’t swim. I wish I ___ (can) swim.", acc: ["could"], h: "Step back once from ‘can’.", w: "can steps back to could after wish." },
       { t: "mc", k: "f", q: "My little sister always leaves her toys on the stairs. I wish she ___ them away.", o: ["would put", "will put", "puts", "is putting"], h: "It is her habit, and it annoys you.", w: "wish + person + would + verb for a habit you want to change." },
       { t: "gap", k: "f", q: "I live a long way from school. I wish I ___ (live) nearer.", acc: ["lived"], h: "The truth line is about now. One step back.", w: "A wish about now → past form: lived." },
-      { t: "gap", k: "f", q: "If only I ___ (be) a bit taller! Then I could reach the top shelf.", acc: ["were", "was"], h: "‘could reach’ shows it is about now. Which form of be?", w: "A wish about now: were (was is also heard in speech)." }
+      { t: "gap", k: "f", q: "If only the shelf ___ (be) a bit lower! Then I could reach it.", acc: ["were", "was"], h: "‘could reach’ shows it is about now. Which form of be?", w: "A wish about now: were (was is also heard in speech)." }
     ]
   },
 
@@ -304,10 +304,10 @@ window.LESSONS = {
       { t: "mc", k: "m", q: "“If Bua hadn’t grabbed the cash box, the money would have blown away.” What really happened?", o: ["Bua grabbed the box, and the money was safe.", "Bua missed the box, and the money blew away.", "Bua grabbed the box, but the money blew away.", "Bua may grab the box if the wind comes."], h: "Write two truth lines. Flip both halves.", w: "Imagined past: the opposite happened. She grabbed it, so the money was safe." },
       { t: "mc", k: "m", q: "“If you had tied the sign properly, it wouldn’t have fallen.” What is the speaker doing?", o: ["Blaming someone for a past mistake.", "Giving advice for next week.", "Describing what usually happens.", "Making a polite request."], h: "Did the sign fall? Whose job was it?", w: "The third conditional often blames: you didn’t tie it, so it fell." },
       { t: "mc", k: "m", q: "Which sentence is about yesterday, not now?", o: ["If I’d had my phone, I would have called you.", "If I had my phone, I would call you.", "If I have my phone, I’ll call you.", "If I had my phone, I could call you."], h: "Look for the past ticket in the result.", w: "would have called has the past ticket. ’d had = had had (two steps back)." },
-      { t: "mc", k: "f", q: "We got soaked yesterday. If we ___ the forecast, we would have brought the tent.", o: ["had checked", "checked", "have checked", "would have checked"], h: "Imagined, and yesterday. How many steps back?", w: "Imagined past → had + V3 after if. No would in the if-half." },
+      { t: "mc", k: "f", q: "We got soaked yesterday. If we ___ the forecast, we would have brought the tent.", o: ["had checked", "have checked", "would have checked", "would check"], h: "Imagined, and yesterday. How many steps back?", w: "Imagined past → had + V3 after if. No would in the if-half." },
       { t: "mc", k: "f", q: "The bus came late yesterday. If it had come on time, I ___ late for the test.", o: ["wouldn’t have been", "wouldn’t be", "won’t be", "wouldn’t been"], h: "The test was yesterday. Does the result have its past ticket?", w: "Past result → would + have + V3: wouldn’t have been." },
-      { t: "gap", k: "f", q: "Last night I went to bed at 1 a.m. If I ___ (go) to bed earlier, I wouldn’t have overslept this morning.", acc: ["had gone", "'d gone"], h: "‘Last night’ + imagined. Two steps back from ‘go’.", w: "Imagined past after if → had + V3: had gone." },
-      { t: "gap", k: "f", q: "Luckily, Fah reminded me. If she hadn’t reminded me, I ___ (forget) my student card yesterday.", acc: ["would have forgotten", "'d have forgotten", "would've forgotten", "might have forgotten", "could have forgotten"], h: "Build it: would + past ticket + V3.", w: "Past result → would have forgotten." },
+      { t: "gap", k: "f", q: "Last night I went to bed at 1 a.m. If I ___ (go) to bed earlier, I wouldn’t have overslept this morning.", acc: ["had gone"], h: "‘Last night’ + imagined. Two steps back from ‘go’.", w: "Imagined past after if → had + V3: had gone." },
+      { t: "gap", k: "f", q: "Luckily, Fah reminded me. If she hadn’t reminded me, I ___ (forget) my student card yesterday.", acc: ["would have forgotten", "would've forgotten", "might have forgotten", "could have forgotten"], h: "When is the result? Does it have its past ticket?", w: "Past result → would have forgotten." },
       { t: "mc", k: "f", q: "“If I’d known about the storm, I’d have stayed at home.” Choose the full forms.", o: ["If I had known…, I would have stayed…", "If I would known…, I had have stayed…", "If I would have known…, I would have stayed…", "If I had known…, I had stayed…"], h: "’d + V3 = ? ’d + have = ?", w: "’d known = had known; ’d have stayed = would have stayed." },
       { t: "mc", k: "f", q: "The umbrella broke in the wind. If the wind had been weaker, the umbrella ___, but nobody can be sure.", o: ["might have survived", "might survive", "would survive", "will have survived"], h: "‘Nobody can be sure’ = maybe. And it is about the past.", w: "A possible past result → might + have + V3." }
     ]
@@ -324,7 +324,7 @@ window.LESSONS = {
       "Take care with the form: <s>I wish I brought a tent yesterday</s> and <s>I wish I would have brought a tent</s> are both wrong in exams. Use <i>I wish I {p|had brought} a tent.</i>"
     ],
     uses: [
-      ["Regret about what you did", "I wish I hadn’t eaten so much."],
+      ["Regret about what you did", "I wish I hadn’t stayed up so late."],
       ["Regret about what you didn’t do", "If only we had left earlier!"],
       ["Sympathy", "If only you’d told me! I could have helped."]
     ],
@@ -339,14 +339,14 @@ window.LESSONS = {
       "<i>I regret</i> + -ing is the real-road way to say it: <i>I regret not listening to Yai.</i>"
     ],
     items: [
-      { t: "mc", k: "m", q: "“I wish I hadn’t eaten so much.” What is true?", o: ["She ate a lot, and now she is sorry.", "She ate very little, and now she is hungry.", "She is eating a lot at the moment.", "She plans to eat less tomorrow."], h: "hadn’t + V3 after wish. When is it about?", w: "wish + past perfect = regret about the past. In reality, she ate a lot." },
-      { t: "mc", k: "m", q: "“If only it would stop raining!” This is about…", o: ["something happening now that she wants to change.", "a mistake she made yesterday.", "a plan for next year.", "a fact that is always true."], h: "Which of the three wishes uses ‘would’?", w: "wish / if only + would = a wish for a change in what is happening now." },
+      { t: "mc", k: "m", q: "“I wish I hadn’t stayed up so late.” What is true?", o: ["She went to bed late, and now she is sorry.", "She went to bed early, and now she is bored.", "She is staying up late at the moment.", "She plans to go to bed earlier tomorrow."], h: "hadn’t + V3 after wish. When is it about?", w: "wish + past perfect = regret about the past. In reality, she ate a lot." },
+      { t: "mc", k: "m", q: "“If only it would stop raining!” This is about…", o: ["something happening now that she wants to change.", "a mistake she made yesterday and now feels sorry about.", "a plan she has already made for next year.", "a fact that is always true about the weather."], h: "Which of the three wishes uses ‘would’?", w: "wish / if only + would = a wish for a change in what is happening now." },
       { t: "mc", k: "f", q: "You didn’t charge your phone last night. Now it’s dead. What do you say?", o: ["I wish I had charged my phone last night.", "I wish I charged my phone last night.", "I wish I would charge my phone last night.", "I wish I have charged my phone last night."], h: "The mistake was last night. Two steps back.", w: "Regret about the past → wish + had + V3." },
       { t: "mc", k: "f", q: "Mint has no umbrella with her right now. What does she say?", o: ["I wish I had an umbrella.", "I wish I had had an umbrella.", "I wish I would have an umbrella.", "I wish I have an umbrella."], h: "‘Right now’. Which of the three wishes is this?", w: "A wish about now → one step back: had. ‘had had’ would be about the past." },
-      { t: "gap", k: "f", q: "The last boat left ten minutes ago. If only we ___ (leave) the market earlier!", acc: ["had left", "'d left"], h: "The chance has gone. Past + imagined.", w: "Regret about the past → had + V3: had left." },
+      { t: "gap", k: "f", q: "The last boat left ten minutes ago. If only we ___ (leave) the market earlier!", acc: ["had left"], h: "The chance has gone. Past + imagined.", w: "Regret about the past → had + V3: had left." },
       { t: "gap", k: "f", q: "I told Bua the secret, and now she’s upset. I wish I ___ (not tell) her.", acc: ["hadn't told", "had not told"], h: "You told her (past). Wish for the opposite.", w: "Past regret → hadn’t + V3: hadn’t told." },
       { t: "mc", k: "f", q: "We ___ the forecast. Then we’d have known about the storm.", o: ["should have checked", "should check", "must check", "should checked"], h: "It is too late now. Which form looks back at a past mistake?", w: "should have + V3 = it was the right thing to do, but we didn’t." },
-      { t: "gap", k: "f", q: "Yai warned us, but we didn’t listen. I wish we ___ (listen) to her.", acc: ["had listened", "'d listened"], h: "‘didn’t listen’ is the truth line. It is about the past.", w: "Regret about the past → had + V3: had listened." }
+      { t: "gap", k: "f", q: "Yai warned us, but we didn’t listen. I wish we ___ (listen) to her.", acc: ["had listened"], h: "‘didn’t listen’ is the truth line. It is about the past.", w: "Regret about the past → had + V3: had listened." }
     ]
   },
 
@@ -384,10 +384,10 @@ window.LESSONS = {
       { t: "mc", k: "m", q: "Which sentence joins a past cause to a present result?", o: ["If I had slept more last night, I wouldn’t be so tired now.", "If I had slept more last night, I wouldn’t have been tired yesterday.", "If I slept more, I wouldn’t be so tired.", "If I sleep more tonight, I won’t be tired tomorrow."], h: "Look for ‘had + V3’ in one half and ‘would + verb’ in the other.", w: "had slept (past) + wouldn’t be (now) = mixed 3/2." },
       { t: "mc", k: "m", q: "“If I were better at maths, I would have passed last week’s test.” What kind of sentence is it?", o: ["Mixed: imagined present, imagined past result.", "Second conditional: both halves about now.", "Third conditional: both halves about the past.", "First conditional: a real future plan."], h: "Ask ‘When?’ for each half separately.", w: "were (now, always) + would have passed (last week) = mixed 2/3." },
       { t: "mc", k: "f", q: "Fah missed the last bus an hour ago. If she had caught it, she ___ here with us now.", o: ["would be", "will be", "is", "had been"], h: "The result has ‘now’. Does it need a past ticket?", w: "Present result → would + verb, with no ‘have’." },
-      { t: "gap", k: "f", q: "I didn’t have breakfast this morning. If I ___ (have) breakfast, I wouldn’t be hungry now.", acc: ["had had", "'d had"], h: "The if-half is about this morning. Two steps back from ‘have’.", w: "Imagined past → had + V3. The V3 of have is had: had had." },
-      { t: "gap", k: "f", q: "Bua didn’t study French at primary school. If she had studied it then, she ___ (speak) it well today.", acc: ["would speak", "'d speak", "could speak", "might speak"], h: "‘today’ tells you when the result is.", w: "Present result → would + verb: would speak." },
+      { t: "gap", k: "f", q: "I didn’t have breakfast this morning. If I ___ (have) breakfast, I wouldn’t be hungry now.", acc: ["had had"], h: "The if-half is about this morning. Two steps back from ‘have’.", w: "Imagined past → had + V3. The V3 of have is had: had had." },
+      { t: "gap", k: "f", q: "Bua didn’t study French at primary school. If she had studied it then, she ___ (speak) it well today.", acc: ["would speak", "could speak", "might speak"], h: "‘today’ tells you when the result is.", w: "Present result → would + verb: would speak." },
       { t: "mc", k: "f", q: "Mint is very shy. If she ___ so shy, she would have asked the singer for a photo last night.", o: ["weren’t", "isn’t", "wouldn’t be", "won’t be"], h: "Being shy is true now and always. Imagined now = ?", w: "Imagined present → past form: weren’t. The result carries the past ticket." },
-      { t: "gap", k: "f", q: "I’m not a member of the science club. If I were a member, I ___ (go) on their trip last Friday.", acc: ["would have gone", "'d have gone", "would've gone", "could have gone"], h: "‘last Friday’ tells you when the result is. Add the past ticket.", w: "Past result → would have + V3: would have gone." }
+      { t: "gap", k: "f", q: "I’m not a member of the science club. If I were a member, I ___ (go) on their trip last Friday.", acc: ["would have gone", "would've gone", "could have gone", "might have gone"], h: "‘last Friday’ tells you when the result is. Add the past ticket.", w: "Past result → would have + V3: would have gone." }
     ]
   },
 
@@ -416,7 +416,7 @@ window.LESSONS = {
     watch: [
       ["Even if it was raining, we went out. (it really was raining)", "Even though it was raining, we went out.", "A fact takes even though."],
       ["Hurry up, otherwise you miss the bus.", "Hurry up; otherwise, you’ll miss the bus.", "otherwise starts a new clause, and the result needs will."],
-      ["If only you return the table, you get the deposit.", "Only if you return the table do you get the deposit.", "only if = strict condition. if only = a wish."]
+      ["If only you return the table, you get the deposit.", "You get the deposit only if you return the table.", "only if = strict condition. if only = a wish."]
     ],
     deeper: [
       "When <b>Only if</b> starts the sentence, the result half turns into question order: <i>Only if we return it clean <b>will we</b> get the deposit back.</i>",
@@ -493,7 +493,7 @@ window.LESSONS = {
       ["but for · formal reports", "But for the rain, the fair would have raised more."],
       ["it’s time · gentle pressure", "It’s time you started your homework."],
       ["would rather · polite preference", "I’d rather you came on Saturday."],
-      ["as if · appearance, not reality", "He looked as if he had seen a ghost."]
+      ["as if · appearance, not reality", "She looked as if she had seen a ghost."]
     ],
     truth: "<i>Without your help, we’d still be packing</i> → But actually: you helped, so we have finished.",
     watch: [
@@ -515,7 +515,7 @@ window.LESSONS = {
       { t: "mc", k: "f", q: "It’s nearly midnight. It’s time you ___ to bed.", o: ["went", "will go", "had gone", "are going"], h: "It’s time + subject + ?", w: "It’s time + subject + past form: went." },
       { t: "mc", k: "f", q: "I’d rather you ___ anyone about the surprise. Please keep it secret.", o: ["didn’t tell", "won’t tell", "wouldn’t tell", "haven’t told"], h: "would rather + another person takes a step back.", w: "I’d rather + person + past form: didn’t tell." },
       { t: "mc", k: "f", q: "Are you coming to the fair on Saturday? ___, could you bring some ice?", o: ["If so", "If not", "Unless", "Otherwise"], h: "Which phrase means ‘if you are coming’?", w: "If so = if the answer is yes." },
-      { t: "kwt", k: "f", q: "If you hadn’t given us advice, we would have given up.", kw: "WITHOUT", pre: "", post: "advice, we would have given up.", acc: ["without your"], h: "Without + noun phrase. Whose advice?", w: "If you hadn’t given us advice → Without your advice." }
+      { t: "kwt", k: "f", q: "If you hadn’t given us advice, we would have given up.", kw: "WITHOUT", pre: "", post: "advice, we would have given up.", acc: ["without your"], h: "Which word can hide a whole if-clause before a noun?", w: "If you hadn’t given us advice → Without your advice." }
     ]
   },
 
@@ -547,7 +547,7 @@ window.LESSONS = {
     deeper: [
       "<i>If you <b>will</b> keep leaving the lid off, of course the ice melts!</i> Stressed <i>will</i> = you insist on doing it.",
       "Short if-phrases sound natural in speaking tests: <i>if possible, if necessary, if anything, if in doubt</i>.",
-      "In IELTS research, candidates lost more marks from wrong second and third conditionals than they gained from trying them. Get the forms you use 100% right first."
+      "In one study of IELTS speaking tests, most candidates used only first conditionals, and the Band 7 candidates who tried a second conditional got the form wrong. Get the forms you use 100% right first."
     ],
     items: [
       { t: "mc", k: "m", q: "“If her bag is here, she’s still at school.” What is the speaker doing?", o: ["Working something out from a clue.", "Imagining an unreal situation.", "Promising to do something.", "Regretting a past action."], h: "Is the bag really there? What does it tell her?", w: "Clue → conclusion. It is a real-road sentence, so normal tenses are right." },
@@ -558,7 +558,7 @@ window.LESSONS = {
       { t: "mc", k: "f", q: "Which sentence has the correct punctuation?", o: ["If it rains, we’ll move inside.", "If it rains we’ll, move inside.", "We’ll move inside, if, it rains.", "If, it rains we’ll move inside."], h: "If-half first: where does the comma go?", w: "One comma, at the end of the if-half, when it comes first." },
       { t: "mc", k: "f", q: "If I ___ rude to you yesterday, I’m really sorry. I can’t remember what I said.", o: ["was", "were", "had been", "would be"], h: "Is she imagining it, or is it a real possibility in the past?", w: "Maybe she really was rude. A real past takes was. were is for the imagined road." },
       { t: "mc", k: "f", q: "Choose the best sentence for an essay about the future.", o: ["If this trend continues, public transport may become more crowded.", "If this trend will continue, public transport may become more crowded.", "If this trend continued, public transport may become more crowded.", "If this trend continues, public transport would have become more crowded."], h: "Check the if-half first, then see if the two halves match.", w: "Real future: present after if, and may for a careful prediction." },
-      { t: "mc", k: "f", q: "Essay proposal: “A lower bus fare ___ more students to leave their bikes at home.”", o: ["would encourage", "would encouraged", "will have encouraged", "encouraging"], h: "A proposal is an imagined plan. Modal + base verb.", w: "would + base verb presents the result of a proposal." }
+      { t: "mc", k: "f", q: "Essay proposal: “A lower bus fare ___ more students to take the bus.”", o: ["would encourage", "would encouraged", "will have encouraged", "encouraging"], h: "A proposal is an imagined plan. Modal + base verb.", w: "would + base verb presents the result of a proposal." }
     ]
   }
 };

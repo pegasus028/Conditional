@@ -32,7 +32,7 @@ window.STORY = {
     ] },
     { n: 5, title: "The Wishing Bridge", place: "The school field · Saturday, 8 a.m.", pages: [
       { scene: { sky: "day", props: [["⛱️", 30, 58, 90], ["☀️", 80, 20, 70], ["🥭", 50, 72, 44], ["🎵", 66, 46, 36], ["👧", 42, 68, 50]] },
-        text: "Fair day. The sun was already fierce, and their table was tiny.\n\n“[[I wish we had a bigger table,|wish + past form|But actually: the table is small (now).]]” said Fah.\n\n“[[If only the sun weren’t so strong!|If only + past form|The same as wish, with more feeling.]]” said Mint.\n\nBua was humming the same four notes again and again. Mint smiled through her teeth. “Bua, [[I wish you would stop humming.|wish + would|She wants Bua to change what she is doing.]]”" },
+        text: "Fair day. The sun was already fierce, and their table was tiny.\n\n“[[I wish we had a bigger table,|wish + past form|But actually: the table is small (now).]]” said Fah.\n\n“[[If only the sun weren’t so strong!|If only + past form|The same as wish, with more feeling.]]” said Mint.\n\nBua was humming the same four notes again and again. Mint smiled through gritted teeth. “Bua, [[I wish you would stop humming.|wish + would|She wants Bua to change what she is doing.]]”" },
       { scene: { sky: "day", props: [["🗺️", 32, 56, 84], ["🌉", 62, 52, 80], ["🦎", 46, 42, 40]] },
         text: "On the map there was now a small bridge. It started on the green road and reached towards the amber one.\n\n“The Wishing Bridge,” said Tuk. “You stand on the real road and look across. It’s the same step back: [[I wish I had…|wish + past form|Not real now.]] But be careful.”\n\n“Of what?”\n\n“<b>Hope</b> stays on the green road. [[I hope it stays dry today.|hope + present|It is still possible, so no step back.]] A wish is for things that aren’t so.”" }
     ] },
@@ -54,7 +54,7 @@ window.STORY = {
       { scene: { sky: "night", props: [["🏮", 30, 28, 60], ["🏮", 64, 26, 60], ["🧍‍♀️", 22, 68, 44], ["🧍‍♀️", 36, 70, 44], ["🧍", 50, 68, 44], ["🥭", 74, 70, 50], ["🎉", 84, 40, 44]] },
         text: "People came. First two, then ten, then a queue that went round the corner.\n\n“[[Smile and they’ll come back for more,|order + and|If you smile, they’ll come back.]]” whispered Fah.\n\nBy eight o’clock every box was gone. [[Even though the storm had ruined the morning, the girls had sold out.|even though|A fact: the storm really did ruin the morning.]]\n\nOn the map, small lantern gates now stood along every road." }
     ] },
-    { n: 9, title: "The Letter", place: "School · the next Monday", pages: [
+    { n: 9, title: "The Letter", place: "School · the following Monday", pages: [
       { scene: { sky: "indoor", props: [["✉️", 50, 46, 100], ["🏫", 20, 66, 60], ["🖋️", 76, 64, 50]] },
         text: "On Monday an envelope arrived from the principal. Mint read it aloud.\n\n<i>“Dear Mint, Fah and Bua,\n\n[[Had it not been for your quick thinking, your stall would have closed at noon.|Inversion · Had|= If it hadn’t been for your quick thinking…]] [[But for the storm, you would certainly have won first prize.|but for + noun|= If there hadn’t been a storm…]]\n\n[[Should you wish to run the stall again in December, please let the office know.|Inversion · Should|= If you wish… (formal and polite)]] [[Were the school to offer you a permanent corner of the canteen, would you accept?|Inversion · Were … to|= If the school offered you…]]”</i>" },
       { scene: { sky: "day", props: [["🗺️", 32, 56, 84], ["🦎", 46, 42, 40], ["🎩", 47, 30, 26], ["📜", 72, 50, 64]] },

@@ -6,7 +6,7 @@ window.GAMES = {
     intro: "Yai’s kitchen rules have fallen off the wall. Put the tiles back in order. The first tile is fixed.",
     rounds: [
       { t: ["If you", "heat", "coconut milk too fast,", "it", "splits."] },
-      { t: ["When", "the rice", "is ready,", "the cooker", "clicks."] },
+      { t: ["When", "the rice", "is ready,", "we", "turn off the cooker."] },
       { t: ["If", "the pan", "is hot,", "don’t", "touch it."] },
       { t: ["Mangoes", "go soft", "if you", "leave them", "in the sun."] },
       { t: ["If Yai", "tastes", "the sauce,", "she always", "adds salt."] },
@@ -64,7 +64,7 @@ window.GAMES = {
       { cue: "Last Saturday. It didn’t rain, so they didn’t move.", lvl: 2, parts: ["If it ", ["rains", "rained", "had rained"], ", we ", ["will move", "would move", "would have moved"], " inside."] },
       { cue: "Fah isn’t here now. Mint imagines it.", lvl: 1, parts: ["If Fah ", ["is", "were", "had been"], " here, she ", ["can help", "could help", "could have helped"], " us."] },
       { cue: "Yesterday. Nobody checked the forecast.", lvl: 2, parts: ["If we ", ["check", "checked", "had checked"], " the forecast, we ", ["will bring", "would bring", "would have brought"], " the tent."] },
-      { cue: "A real possibility for tomorrow.", lvl: 0, parts: ["If Bua ", ["comes", "came", "had come"], " early, we ", ["may finish", "might finish", "might have finished"], " by noon."] },
+      { cue: "A real possibility for tomorrow.", lvl: 0, parts: ["If Bua ", ["comes", "came", "had come"], " early, we ", ["will finish", "would finish", "would have finished"], " by noon."] },
       { cue: "Mint doesn’t know the answer. She imagines knowing it.", lvl: 1, parts: ["If I ", ["know", "knew", "had known"], " the answer, I ", ["will tell", "would tell", "would have told"], " you."] },
       { cue: "Last night. Mint went to bed late and overslept.", lvl: 2, parts: ["If I ", ["go", "went", "had gone"], " to bed early, I ", ["will not oversleep", "would not oversleep", "would not have overslept"], "."] }
     ] },
@@ -76,8 +76,8 @@ window.GAMES = {
       { s: "I wish I [have] a bigger room.", fix: ["had", "will have", "would have"], w: "A wish about now → past form: had." },
       { s: "I wish my sister [will stop] singing in the shower.", fix: ["would stop", "stops", "is stopping"], w: "Someone else’s habit → would + verb." },
       { s: "If only I [can] play the guitar.", fix: ["could", "will", "would"], w: "can steps back to could." },
-      { s: "I wish I [would be] a bit taller.", fix: ["were", "will be", "am"], w: "Your own state → were, not would be." },
-      { s: "I [wish] it doesn’t rain tomorrow.", fix: ["hope", "want", "wished"], w: "It is still possible, so hope + present." },
+      { s: "I wish I [would be] a bit faster.", fix: ["were", "will be", "am"], w: "Your own state → were, not would be." },
+      { s: "I [wish] I pass tomorrow’s test.", fix: ["hope", "want", "wished"], w: "It is still possible, so hope + present." },
       { s: "If only we [live] nearer the beach.", fix: ["lived", "will live", "are living"], w: "A wish about now → past form: lived." },
       { s: "I wish you [don’t] hum all the time.", fix: ["wouldn’t", "won’t", "aren’t"], w: "A habit you want to change → wouldn’t + verb." },
       { s: "I wish today [is] Saturday.", fix: ["were", "will be", "would be"], w: "Not real now → were." }
@@ -87,14 +87,14 @@ window.GAMES = {
   G6: { stop: 6, kind: "bricks", e: "🎟️", title: "Build-a-Verb", tool: "The past ticket: have + V3",
     intro: "Build the result with three bricks: a modal, the past ticket (have) if the result is in the past, and the verb. Read the situation first.",
     rounds: [
-      { cue: "Yesterday. They had no tent.", pre: "If we had checked the forecast, we", post: "the tent.", v: ["take", "took", "taken"], modal: ["would"], have: true },
-      { cue: "Now. It is only a dream.", pre: "If I had a food truck, I", post: "to the beach every weekend.", v: ["go", "went", "gone"], modal: ["would"], have: false },
-      { cue: "Last night. She didn’t see the message.", pre: "If Fah had looked at her phone, she", post: "the message.", v: ["see", "saw", "seen"], modal: ["would"], have: true },
-      { cue: "Last week. Maybe, but nobody can be sure.", pre: "If the wind had been weaker, the umbrella", post: "in one piece.", v: ["be", "was", "been"], modal: ["might"], have: true },
+      { cue: "Yesterday. They had no tent.", pre: "If we had checked the forecast, we", post: "the tent.", v: ["take", "took", "taken"], modal: ["would", "could", "might"], have: true },
+      { cue: "Now. It is only a dream.", pre: "If I had a food truck, I", post: "to the beach every weekend.", v: ["go", "went", "gone"], modal: ["would", "could", "might"], have: false },
+      { cue: "Last night. She didn’t see the message.", pre: "If Fah had looked at her phone, she", post: "the message.", v: ["see", "saw", "seen"], modal: ["would", "could", "might"], have: true },
+      { cue: "Last week. Maybe, but nobody can be sure.", pre: "If the wind had been weaker, the umbrella", post: "in one piece.", v: ["be", "was", "been"], modal: ["might", "could"], have: true },
       { cue: "Now. Mint isn’t tall enough. Think about ability.", pre: "If I were taller, I", post: "the mangoes from the top shelf.", v: ["take", "took", "taken"], modal: ["could"], have: false },
-      { cue: "This morning. She skipped breakfast.", pre: "If Bua had got up earlier, she", post: "breakfast.", v: ["eat", "ate", "eaten"], modal: ["would", "could"], have: true },
-      { cue: "Now. The first half is about last night, but the result is about now.", pre: "If I had slept more last night, I", post: "wide awake now.", v: ["be", "was", "been"], modal: ["would"], have: false },
-      { cue: "Yesterday. Mint had no pen with her.", pre: "If I had had a pen, I", post: "the address down.", v: ["write", "wrote", "written"], modal: ["would", "could"], have: true }
+      { cue: "This morning. She skipped breakfast.", pre: "If Bua had got up earlier, she", post: "breakfast.", v: ["eat", "ate", "eaten"], modal: ["would", "could", "might"], have: true },
+      { cue: "Now. The first half is about last night, but the result is about now.", pre: "If I had slept more last night, I", post: "wide awake now.", v: ["be", "was", "been"], modal: ["would", "could", "might"], have: false },
+      { cue: "Yesterday. Mint had no pen with her.", pre: "If I had had a pen, I", post: "the address down.", v: ["write", "wrote", "written"], modal: ["would", "could", "might"], have: true }
     ] },
 
   /* 7 ─ two-pin timeline */
@@ -139,9 +139,9 @@ window.GAMES = {
       { t: ["Had", "we", "checked the forecast,", "we would", "have brought a tent."] },
       { t: ["Should", "you", "need more tables,", "please ask", "at the office."] },
       { t: ["Were", "the school", "to offer us a corner,", "we would", "accept at once."] },
-      { t: ["Had", "Bua", "not grabbed the cash box,", "the money", "would have blown away."] },
+      { t: ["Had", "Bua", "not grabbed the cash box,", "we would", "have lost the money."] },
       { t: ["But for", "the storm,", "the stall", "would have", "sold out by noon."] },
-      { t: ["Should", "it", "rain again,", "the fair", "will move indoors."] }
+      { t: ["Should", "it", "rain again,", "we will", "move the fair indoors."] }
     ] },
 
   /* 10 ─ leave it or fix it */
@@ -237,10 +237,10 @@ window.TREE = {
     "imag-cpast-rnow": { name: "Mixed 3/2", pat: [["If", "c"], ["had + V3", "p"], [",", ""], ["would + verb", "a"]], ex: "If we had brought the tent, we wouldn’t be wet now.", steps: 2 },
     "imag-cnow-rpast": { name: "Mixed 2/3", pat: [["If", "c"], ["past form", "a"], [",", ""], ["would have + V3", "p"]], ex: "If I weren’t so stubborn, I would have listened.", steps: 1 }
   },
-  last: "Last check: is ‘if’ the best word? except if → unless · only if → as long as / provided · because maybe → in case · same result either way → even if",
+  last: "Last check: is ‘if’ the best word? except if → unless · only if → as long as / provided · because maybe → in case · same result either way → even if. Real past habits and clue sentences (If she said that, she was joking) just use the tense that is true.",
   examples: [
     { s: "Mint doesn’t have a bike. Imagine she does: she rides to school.", path: ["imag", "cnow", "rnow"], out: "If Mint had a bike, she would ride to school." },
-    { s: "Water at 0°C: ice. It happens every time.", path: ["real", "always"], out: "If water reaches 0°C, it turns to ice." },
+    { s: "Water at 0°C: ice. It happens every time.", path: ["real", "always"], out: "If water reaches 0°C, it freezes." },
     { s: "Saturday may be sunny. Then the girls will sell outside.", path: ["real", "future"], out: "If it is sunny on Saturday, the girls will sell outside." },
     { s: "Yesterday they didn’t check the forecast. They didn’t bring a tent.", path: ["imag", "cpast", "rpast"], out: "If they had checked the forecast, they would have brought a tent." },
     { s: "This morning Bua skipped breakfast. She is hungry now.", path: ["imag", "cpast", "rnow"], out: "If Bua had eaten breakfast, she wouldn’t be hungry now." },
