@@ -23,7 +23,7 @@ read the chapter → learn the lesson → practise → play the Workshop game �
 | 9 | The Letter | inversion, but for / without, the distance family |
 | 10 | The Whole Map | choosing well, IELTS use |
 
-Workshop tools (visual): the Two Dials Machine, the Path Finder decision tree, the Step-Back Staircase, Build-a-Verb, the Two-Pin Timeline, sorting labs and sentence builders.
+Workshop tools (visual): the Time-Shift Board, the Two Dials Machine, the Path Finder decision tree, the Step-Back Staircase, Build-a-Verb, the Two-Pin Timeline, sorting labs and sentence builders.
 Tests: a Unit 6 Grammar Check in the coursebook's shape, the C1 Summit, and three writing tasks with a pattern checker.
 Progress is saved on the device only (`localStorage` key `mapofmaybe.v1`). "Copy my report" on the Me page gives a text summary for LINE.
 
@@ -32,7 +32,7 @@ Progress is saved on the device only (`localStorage` key `mapofmaybe.v1`). "Copy
 ```
 index.html, app.css, app.js   the shell and engine (no content inside)
 lab.js                        the Workshop game engines
-tensemap.js                   the Tense Map (tense grid + two timelines, by conditional number)
+tensemap.js                   the Time-Shift Board (number, real or imagined, times, time markers; T.Chris's tense grid inside)
 speech.js                     turns lesson and story text into read-aloud text
 data/lessons.js               stops and the 13 lessons with their questions
 data/games.js                 Workshop games, Two Dials data, decision tree
@@ -64,4 +64,4 @@ To record the clips in Microsoft Sonia (British English): `pip install edge-tts`
 
 ## Story pictures
 
-Scenes are drawn with emoji for now. To use real illustrations, save them in `art/story/` and add `img: "art/story/<file>.webp"` to the page's `scene` in `data/story.js`.
+The 20 story pictures are in `art/story/` (`p<chapter>-<page>.webp`), made in Gemini from the prompts in `tools/art/prompts.js`; `art/refs/cast.jpg` is the cast reference. Each page in `data/story.js` names its picture in `img`. A page with no `img` falls back to its emoji scene.

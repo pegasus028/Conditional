@@ -93,6 +93,7 @@ main{max-width:860px;margin:0 auto;padding:16px 16px 30px;outline:0}
 
 /* story */
 .scene{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:2/1;margin-bottom:12px;border:2px solid var(--line)}
+.scene:has(img){aspect-ratio:16/9}
 .scene img{width:100%;height:100%;object-fit:cover;display:block}
 .scene .prop{position:absolute;transform:translate(-50%,-50%);line-height:1;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
 .scene .ground{position:absolute;left:0;right:0;bottom:0;height:30%}
@@ -133,6 +134,23 @@ table.stairs th{font-size:.82rem} table.stairs td{padding:6px;border-radius:10px
 .tm-pick{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .tm-pick button{border:2.5px solid var(--line);background:var(--soft);color:var(--ink);border-radius:14px;padding:8px 14px;font:800 1.05rem "Baloo 2",sans-serif;min-height:44px;min-width:48px;cursor:pointer}
 .tm-pick button.on{background:var(--conn);border-color:var(--conn);color:var(--card)}
+.tm-ctl{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;margin:10px 0}
+.tm-ctl>b{font-size:.86rem;color:var(--mute)}
+.tm-ctl .tm-pick{margin:0}
+.tm-ctl .seg{justify-self:start}
+.tm .viz svg{max-width:680px;margin:0 auto}
+.tm-ctl .seg button{min-height:40px;color:var(--ink);cursor:pointer}
+.tm-ctl .seg button.on{color:#fff}
+.tm-ctl .seg button.lock{opacity:.55}
+.tm-msg{font-weight:800;color:var(--conn);margin:6px 0}
+.tm-badge{display:inline-block;color:var(--card);border-radius:10px;padding:0 10px;font-family:"Baloo 2",sans-serif}
+.tm-cmp small{font-weight:800;color:var(--mute)}
+.sentence.sm{font-size:1rem;opacity:.75;margin:4px 0;padding:8px}
+.sentence mark{background:var(--imag-bg);color:inherit;border-bottom:3px solid var(--imag);border-radius:4px;padding:0 2px}
+u.tmk{text-decoration:underline dotted;text-underline-offset:4px;text-decoration-thickness:2px}
+details.tm-grid{margin-top:12px}
+details.tm-grid summary{font-weight:800;cursor:pointer;padding:8px 0}
+@media (max-width:520px){.tm-ctl{grid-template-columns:1fr;gap:4px}.tm-ctl .seg button{padding:8px 10px}}
 .tm-two{display:grid;grid-template-columns:1fr;gap:6px 16px;margin-top:8px}
 .tm-two h3{margin:8px 0 0}
 @media (min-width:900px){.tm-two{grid-template-columns:1fr 1fr}}
