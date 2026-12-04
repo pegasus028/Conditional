@@ -156,7 +156,7 @@
     ['perfect5', '💎', 'Diamond Mind', 'Three stars on five lessons', function () { var n = 0; for (var k in S.lessons) if (S.lessons[k].stars === 3) n++; return n >= 5; }],
     ['combo', '🔥', 'On Fire', 'Eight right in a row', function () { return (S.bestCombo || 0) >= 8; }],
     ['tools', '🧪', 'Workshop Wizard', 'Try every workshop tool', function () { return Object.keys(GAMES).every(function (g) { return S.games[g]; }) && S.games.TREE && S.usedDials; }],
-    ['truth', '🧾', 'Truth Detective', 'Three stars on the Truth-Line Detector', function () { return gstars('G11') === 3; }],
+    ['truth', '🧾', 'Truth Detective', 'Three stars on the Hidden-Fact Detector', function () { return gstars('G11') === 3; }],
     ['tree', '🌳', 'Path Finder', 'Finish the decision tree', function () { return !!S.games.TREE; }],
     ['unit6', '📘', 'Unit 6 Ready', '16 or more on the Unit 6 Grammar Check', function () { return (S.tests.T1 || {}).best >= 16; }],
     ['summit', '🏔️', 'Summit', '16 or more on the C1 Summit', function () { return (S.tests.T2 || {}).best >= 16; }],
@@ -174,7 +174,7 @@
     o += '<g font-family="Nunito" font-weight="800" font-size="12" fill="var(--mute)" text-anchor="middle"><text x="100" y="16">PAST</text><text x="280" y="16">NOW</text><text x="460" y="16">FUTURE</text></g>';
     o += '<line x1="190" y1="24" x2="190" y2="170" stroke="var(--line)" stroke-width="2" stroke-dasharray="3 5"/><line x1="370" y1="24" x2="370" y2="170" stroke="var(--line)" stroke-width="2" stroke-dasharray="3 5"/>';
     o += '<line x1="14" y1="62" x2="546" y2="62" stroke="var(--real)" stroke-width="9" stroke-linecap="round"/><text x="16" y="46" font-family="Nunito" font-weight="800" font-size="11" fill="var(--real)">REAL ROAD</text>';
-    o += '<line x1="14" y1="128" x2="190" y2="128" stroke="var(--past)" stroke-width="7" stroke-dasharray="12 9" stroke-linecap="round"/><line x1="196" y1="128" x2="546" y2="128" stroke="var(--imag)" stroke-width="7" stroke-dasharray="12 9" stroke-linecap="round"/><text x="16" y="160" font-family="Nunito" font-weight="800" font-size="11" fill="var(--mute)">IMAGINED ROAD · two steps back in the past, one step back now</text>';
+    o += '<line x1="14" y1="128" x2="190" y2="128" stroke="var(--past)" stroke-width="7" stroke-dasharray="12 9" stroke-linecap="round"/><line x1="196" y1="128" x2="546" y2="128" stroke="var(--imag)" stroke-width="7" stroke-dasharray="12 9" stroke-linecap="round"/><text x="16" y="160" font-family="Nunito" font-weight="800" font-size="11" fill="var(--mute)">UNREAL ROAD · two steps back in the past, one step back now</text>';
     var pos = pins.map(function (p) { return { x: X[p.t], y: Y[p.lane], p: p }; });
     pos.forEach(function (a, i) { pos.forEach(function (b, j) { if (j > i && a.x === b.x && a.y === b.y) { a.x -= 46; b.x += 46; } }); });
     if (pos.length === 2) { var a = pos[0], b = pos[1]; o += '<path d="M' + a.x + ' ' + (a.y - 16) + ' Q ' + (a.x + b.x) / 2 + ' ' + (Math.min(a.y, b.y) - 46) + ' ' + b.x + ' ' + (b.y - 16) + '" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round"/>'; }
@@ -189,7 +189,7 @@
     L3: [[[{ l: 'UNLESS…', t: 'now', lane: 'r' }, { l: 'RESULT', t: 'future', lane: 'r' }], 'Still the real road: a present form after the gate word, and the result ahead. Only the gate word changes.']],
     L4: [[[{ l: 'IF', t: 'now', lane: 'i' }, { l: 'RESULT', t: 'now', lane: 'i' }], 'Both halves have left the real road. One step back: past form + would.']],
     L6: [[[{ l: 'TRUTH', t: 'now', lane: 'r' }, { l: 'WISH', t: 'now', lane: 'i' }], 'You stand on the real road and look across at the dream road.']],
-    L7: [[[{ l: 'IF', t: 'past', lane: 'i' }, { l: 'RESULT', t: 'past', lane: 'i' }], 'Both halves are on the imagined road, in the past. Two steps back.']],
+    L7: [[[{ l: 'IF', t: 'past', lane: 'i' }, { l: 'RESULT', t: 'past', lane: 'i' }], 'Both halves are on the unreal road, in the past. Two steps back.']],
     L8: [[[{ l: 'TRUTH', t: 'past', lane: 'r' }, { l: 'WISH', t: 'past', lane: 'i' }], 'A regret looks back at a past you cannot change. Two steps back.']],
     L9: [[[{ l: 'IF', t: 'past', lane: 'i' }, { l: 'RESULT', t: 'now', lane: 'i' }], 'Mixed 3/2: a past condition with a result now.'], [[{ l: 'IF', t: 'now', lane: 'i' }, { l: 'RESULT', t: 'past', lane: 'i' }], 'Mixed 2/3: a condition that is true now (and always) with a past result.']],
     L11: [[[{ l: 'HAD…', t: 'past', lane: 'i' }, { l: 'RESULT', t: 'past', lane: 'i' }], 'Inversion changes the style, not the road: Had we checked… = If we had checked…']]
@@ -219,9 +219,9 @@
     var o = '<div class="card hero"><div class="eyebrow" style="color:#c5e6de">' + (S.name ? esc(S.name) + ' · ' : '') + 'Rank ' + (r + 1) + ' of ' + RANKS.length + '</div><h1>' + RANKS[r][1] + '</h1>' +
       '<div class="bar" style="margin:8px 0 4px"><i style="width:' + pct + '%"></i></div><small>' + (nx ? (nx[0] - S.xp) + ' ✨ to ' + nx[1] : 'Top rank reached') + ' · ' + done + ' of 10 stickers</small>' +
       '<a class="cta" href="' + ns[0] + '"><span class="e">' + ns[1] + '</span><span class="grow">' + esc(ns[2]) + '<small>' + esc(ns[3]) + '</small></span><span>▶</span></a></div>';
-    o += '<div class="legend"><span class="r">solid green = real</span><span class="a">dashed amber = imagined now</span><span class="p">dashed red = imagined past</span><span class="c">violet = formal C1</span></div>';
+    o += '<div class="card"><div class="eyebrow">The big idea</div><h2>Tense is not only time. Tense is distance.</h2>' + window.DECK.distance() + window.DECK.LEG + '<div class="row"><a class="btn sm" href="#/guide">🧭 The whole idea, step by step</a><a class="btn sec sm" href="#/tree">🌳 The decision tree</a><a class="btn sec sm" href="#/test/T0">🎯 Deck Check</a></div></div>';
     o += '<div class="mapwrap">' + mapSVG() + '</div>';
-    o += '<div class="card"><h2>How the journey works</h2><p>Each stop on the map has four steps: <b>read</b> the story chapter, <b>learn</b> the idea with its road picture, <b>practise</b>, then <b>play</b> the stop’s game to win its sticker. Every stop is open, so you can follow the story in order or jump to the grammar you need.</p>' +
+    o += '<div class="card"><h2>How the journey works</h2><p>Each stop on the map has four steps: <b>read</b> the story chapter, <b>learn</b> the idea with its timeline, <b>practise</b>, then <b>play</b> the stop’s game to win its sticker. Every stop is open, so you can follow the story in order or jump to the grammar you need.</p>' +
       '<div class="row"><a class="btn sec sm" href="#/lab">🧪 Tuk’s Workshop</a><a class="btn sec sm" href="#/guide">🧭 One-page guide</a><a class="btn sec sm" href="hub/">🕹️ The Hub</a></div></div>';
     app.innerHTML = o;
     $$('.map-node').forEach(function (g) { var go = function () { var n = +g.getAttribute('data-n'); if (unlocked(n)) location.hash = '#/stop/' + n; else toast('🔒 Finish the practice at stop ' + (n - 1) + ' first'); }; g.onclick = go; g.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
@@ -261,7 +261,7 @@
   function chTabs(n) { return '<div class="tabs">' + STORY.chapters.map(function (c) { return '<a class="' + (c.n === n ? 'on' : '') + (unlocked(c.n) ? '' : ' lock') + '" href="#/story/' + c.n + '/0">' + c.n + ' · ' + esc(c.title) + '</a>'; }).join('') + '</div>'; }
   R.story = function (n, p) {
     setNav('story');
-    if (!n) { var o = '<div class="card"><div class="eyebrow">The storybook</div><h1>' + esc(STORY.title) + '</h1><p>' + esc(STORY.blurb) + '</p><p class="mute">Tap any <span class="tapline">highlighted sentence</span> to see which conditional it is, and its truth line.</p></div><div class="grid">';
+    if (!n) { var o = '<div class="card"><div class="eyebrow">The storybook</div><h1>' + esc(STORY.title) + '</h1><p>' + esc(STORY.blurb) + '</p><p class="mute">Tap any <span class="tapline">highlighted sentence</span> to see which conditional it is, and its hidden fact.</p></div><div class="grid">';
       STORY.chapters.forEach(function (c) { var un = unlocked(c.n); o += '<a class="tool" href="' + (un ? '#/story/' + c.n + '/0' : '#/story') + '" style="' + (un ? '' : 'opacity:.5') + '"><span class="e">' + (un ? STOPS[c.n - 1].e : '🔒') + '</span><h3>Chapter ' + c.n + ' · ' + esc(c.title) + '</h3><small>' + esc(STOPS[c.n - 1].nick) + '</small><small>' + pagesRead(c.n) + ' / ' + c.pages.length + ' pages read</small></a>'; });
       app.innerHTML = o + '</div>'; return; }
     n = +n; p = +p || 0; var ch = chapter(n); if (!ch || !unlocked(n)) { if (ch) toast('🔒 This chapter opens after stop ' + (n - 1)); return R.story(); }
@@ -282,19 +282,19 @@
   R.lesson = function (id) {
     setNav('home'); var L = LESSONS[id]; if (!L) return R.home(); if (!unlocked(L.stop)) { toast('🔒 Finish stop ' + (L.stop - 1) + ' first'); return R.home(); }
     var o = back('#/stop/' + L.stop, 'Stop ' + L.stop) + '<div class="card" id="lessonbody"><div class="row"><div class="grow"><div class="eyebrow">' + esc(L.nick) + ' · ' + L.cefr + ' · ' + esc(L.book) + '</div><h1>' + esc(L.title) + '</h1></div>' + listenBtn() + '</div>' +
-      '<p class="idea">' + esc(L.idea) + '</p><div class="pattern">' + L.pattern.map(function (b) { return '<span class="' + (b[1] || 'n') + '">' + esc(b[0]) + '</span>'; }).join('') + '</div>';
-    (VIZ[id] || []).forEach(function (v) { o += road(v[0], v[1]); });
+      '<p class="idea">' + esc(L.idea) + '</p>' + (/^L(1|2|4|7|9)$/.test(id) ? '' : '<div class="pattern">' + L.pattern.map(function (b) { return '<span class="' + (b[1] || 'n') + '">' + esc(b[0]) + '</span>'; }).join('') + '</div>');
+    o += window.DECK.lesson(id);
     if (TMK[id]) o += '<p><a class="btn sec sm" href="#/tmap/' + TMK[id] + '">🗺️ See this on the Time-Shift Board</a></p>';
     o += '<div class="say">' + L.explain.map(function (p) { return p.indexOf('<table') === 0 ? '<div class="scroll">' + fmt(p) + '</div>' : '<p>' + fmt(p) + '</p>'; }).join('') + '</div>';
     o += '<h2 style="margin-top:14px">When do we use it?</h2><div class="uses">' + L.uses.map(function (u) { return '<div class="use"><b>' + esc(u[0]) + '</b>' + esc(u[1]) + '</div>'; }).join('') + '</div>';
-    o += '<h2 style="margin-top:14px">What is really true?</h2><div class="truthbox">' + fmt(L.truth) + '</div>';
+    o += '<h2 style="margin-top:14px">The reality check: is there a hidden fact?</h2><div class="truthbox">' + fmt(L.truth) + '</div>';
     if (L.thai) o += '<p class="pop">🇹🇭 ' + L.thai + '</p>';
     o += '<h2 style="margin-top:14px">Watch out</h2><div class="watch">' + L.watch.map(function (w) { return '<div><span class="x">' + esc(w[0]) + '</span><br><span class="ok">✓ ' + esc(w[1]) + '</span><br><small>' + esc(w[2]) + '</small></div>'; }).join('') + '</div>';
     if (L.deeper) o += '<details style="margin-top:14px"><summary>Go deeper (C1)</summary>' + L.deeper.map(function (d) { return '<p>' + fmt(d) + '</p>'; }).join('') + '</details>';
     o += '<div class="pager"><span></span><a class="btn" href="#/quiz/' + id + '">Practise 🎯</a></div></div>';
     app.innerHTML = o;
     if (!S.read[id]) { S.read[id] = 1; addXP(10); touchStreak(); }
-    $('[data-listen]').onclick = function () { listenClick(window.SPEECH.lesson(L)); };
+    window.DECK.wire(app); $('[data-listen]').onclick = function () { listenClick(window.SPEECH.lesson(L)); };
   };
   /* ── typed-answer checker ── */
   function norm(s) { return String(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/[.,!?;]+/g, ' ').replace(/\s+/g, ' ').trim(); }
@@ -370,9 +370,9 @@
   /* ── workshop (visual tools) ── */
   R.lab = function () {
     setNav('lab');
-    var o = '<div class="card"><div class="eyebrow">Tuk’s Workshop</div><h1>See how conditionals work</h1><p>Every tool here turns one idea into something you can see and move: roads, dials, stairs, bricks, pins and tickets.</p><div class="legend"><span class="r">real</span><span class="a">imagined now · one step back</span><span class="p">imagined past · two steps back</span><span class="c">connector</span></div></div><div class="grid">';
-    o += '<a class="tool" href="#/tmap"><span class="e">🗺️</span><h3>Time-Shift Board</h3><small>Change the number, real or imagined, the times and the time words. Watch what moves.</small></a>';
-    o += '<a class="tool" href="#/dials"><span class="e">🎛️</span><h3>Two Dials Machine</h3><small>Turn When? and Real? and watch one sentence change.</small></a>';
+    var o = '<div class="card"><div class="eyebrow">Tuk’s Workshop</div><h1>See how conditionals work</h1><p>Every tool here turns one idea into something you can see and move: roads, dials, stairs, bricks, pins and tickets.</p><div class="legend"><span class="r">real</span><span class="a">unreal now · one step back</span><span class="p">unreal past · two steps back</span><span class="c">identifier</span></div></div><div class="grid">';
+    o += '<a class="tool" href="#/tmap"><span class="e">🗺️</span><h3>Time-Shift Board</h3><small>Change the number, real or unreal, the times and the time words. Watch what moves.</small></a>';
+    o += '<a class="tool" href="#/dials"><span class="e">🎛️</span><h3>Two Questions Machine</h3><small>Turn When? and Real? and watch one sentence change.</small></a>';
     o += '<a class="tool" href="#/tree"><span class="e">🌳</span><h3>Path Finder</h3><small>One decision tree for every conditional.</small><small>' + (S.games.TREE ? starsHtml(S.games.TREE.stars) : '') + '</small></a>';
     ['G11', 'G4', 'G6', 'G7', 'G2', 'G3', 'G8', 'G1', 'G9', 'G5', 'G10'].forEach(function (id) { var g = GAMES[id], un = !g.stop || unlocked(g.stop);
       o += '<a class="tool" href="' + (un ? '#/game/' + id : '#/lab') + '" style="' + (un ? '' : 'opacity:.5') + '"><span class="e">' + (un ? g.e : '🔒') + '</span><h3>' + esc(g.title) + '</h3><small>' + esc(g.tool) + '</small><small>' + (g.stop ? 'Stop ' + g.stop + ' · ' : '') + starsHtml(gstars(id)) + '</small></a>'; });
@@ -398,12 +398,12 @@
   R.dials = function () {
     setNav('lab'); S.usedDials = 1; save(); var ev = 0, t = 'future', re = 'real';
     function draw() {
-      var d = window.DIALS[ev], c = d.cells[t + '-' + (re === 'real' ? 'real' : 'imag')], lane = re === 'real' ? 'r' : 'i';
+      var d = window.DIALS[ev], c = d.cells[t + '-' + (re === 'real' ? 'real' : 'imag')], dk = re === 'real' ? (t === 'now' ? '0' : t === 'future' ? '1' : '') : (t === 'past' ? '3' : '2');
       var seg = function (name, cur, opts) { return '<div class="seg" data-seg="' + name + '">' + opts.map(function (o) { return '<button class="' + (o[0] === cur ? 'on' : '') + '" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>'; };
-      app.innerHTML = back('#/lab', 'Workshop') + '<div class="card"><div class="eyebrow">Every conditional is two dials</div><h1>🎛️ Two Dials Machine</h1><p>One event, six sentences. Turn the dials and watch the verbs step back.</p>' +
-        '<div class="dialrow"><b>When?</b>' + seg('t', t, [['past', 'Past'], ['now', 'Now / always'], ['future', 'Future']]) + '<b>Real?</b>' + seg('re', re, [['real', 'Real'], ['imag', 'Imagined']]) + '</div>' +
+      app.innerHTML = back('#/lab', 'Workshop') + '<div class="card"><div class="eyebrow">Two questions place every conditional</div><h1>🎛️ Two Questions Machine</h1><p>One event, six sentences. Change the two answers and watch the verbs step back.</p>' +
+        '<div class="dialrow"><b>1 Real?</b>' + seg('re', re, [['real', 'Real (it can happen)'], ['imag', 'Unreal (it is not true)']]) + '<b>2 When?</b>' + seg('t', t, [['past', 'Past'], ['now', 'Now / always'], ['future', 'Future']]) + '</div>' +
         '<div class="sentence">' + fmt(c[0]) + '</div><div class="row"><span class="pill">' + c[2] + '</span><span class="pill">' + (c[3] === 0 ? 'no step back' : c[3] === 1 ? 'one step back' : 'two steps back') + '</span></div>' +
-        '<div class="truthbox" style="margin-top:10px">' + esc(c[1]) + '</div>' + road([{ l: 'IF', t: t === 'now' && re === 'real' ? 'always' : t, lane: lane }, { l: 'RESULT', t: t === 'now' && re === 'real' ? 'always' : t, lane: lane }]) +
+        '<div class="truthbox" style="margin-top:10px">' + esc(c[1]) + '</div>' + (dk ? '<div class="row">' + window.DECK.badge(dk, 1) + '<b>' + window.DECK.TYPES[dk].title + '</b></div>' + window.DECK.tiles(dk) + window.DECK.timeline(dk) : '') +
         '<div class="pager"><small>Event: ' + esc(d.name) + '</small><a class="btn sec" href="#/tmap">🗺️ Time-Shift Board</a><button class="btn sec" id="nx">Another event ↻</button></div></div>';
       $$('[data-seg] button').forEach(function (b) { b.onclick = function () { var n = b.parentNode.getAttribute('data-seg'); if (n === 't') t = b.getAttribute('data-v'); else re = b.getAttribute('data-v'); sfx('tap'); draw(); }; });
       $('#nx').onclick = function () { ev = (ev + 1) % window.DIALS.length; draw(); };
@@ -416,19 +416,19 @@
     function qById(id) { return T.questions.filter(function (q) { return q.id === id; })[0]; }
     function show() {
       var ex = T.examples[i], path = ex.path, stepN = 0; clean = true;
-      var seq = path[0] === 'real' ? ['q1', 'q2'] : ['q1', 'q3', 'q4'];
-      app.innerHTML = back('#/lab', 'Workshop') + '<div class="card"><div class="eyebrow">One tree for every conditional · example ' + (i + 1) + ' of ' + T.examples.length + '</div><h1>🌳 Path Finder</h1><div class="sentence" style="font-size:1.1rem">' + esc(ex.s) + '</div><div id="tq"></div><div id="tout"></div></div>';
+      var seq = path[0] === 'real' ? ['q1', 'q2'] : ['q1', 'q3', path[1] === 'cnow' ? 'q4a' : 'q4b'], lit = { q1: 1 };
+      app.innerHTML = back('#/lab', 'Workshop') + '<div class="card"><div class="eyebrow">The decision tree: which conditional is it? · example ' + (i + 1) + ' of ' + T.examples.length + '</div><h1>🌳 Path Finder</h1><div class="sentence" style="font-size:1.1rem">' + esc(ex.s) + '</div><div id="ttree">' + window.DECK.tree(lit) + '</div><div id="tq"></div><div id="tout"></div></div>';
       function ask() {
         var q = qById(seq[stepN]), box = document.createElement('div'); box.className = 'treeq lit';
         box.innerHTML = (stepN ? '<div class="down">↓</div>' : '') + '<b>' + (stepN + 1) + '. ' + esc(q.q) + '</b><div>' + q.chips.map(function (c) { return '<button class="chipbtn" data-v="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div><small class="hp"></small>';
         $('#tq').appendChild(box);
         $$('.chipbtn', box).forEach(function (b) { b.onclick = function () {
-          if (b.getAttribute('data-v') === path[stepN]) { b.classList.add('good'); $$('.chipbtn', box).forEach(function (x) { x.disabled = true; }); box.classList.remove('lit'); sfx('good'); stepN++; if (stepN < seq.length) ask(); else exit(); }
+          if (b.getAttribute('data-v') === path[stepN]) { b.classList.add('good'); $$('.chipbtn', box).forEach(function (x) { x.disabled = true; }); box.classList.remove('lit'); sfx('good'); stepN++; if (stepN < seq.length) { lit[seq[stepN]] = 1; $('#ttree').innerHTML = window.DECK.tree(lit); ask(); } else exit(); }
           else { b.classList.add('warn'); b.textContent += ' ?'; b.disabled = true; clean = false; $('.hp', box).textContent = '💡 ' + q.help; sfx('bad'); } }; });
       }
       function exit() {
-        var e = T.exits[path.join('-')]; if (clean) { correct++; addXP(S.games.TREE ? 2 : 10); }
-        $('#tout').innerHTML = '<div class="down">↓</div><div class="treeq" style="border-color:var(--real)"><div class="eyebrow">Exit</div><h2>' + e.name + '</h2><div class="pattern">' + e.pat.map(function (b) { return '<span class="' + (b[1] || 'n') + '">' + esc(b[0]) + '</span>'; }).join('') + '</div><div class="sentence">' + esc(ex.out) + '</div><small>' + esc(T.last) + '</small></div><div class="pager"><span></span><button class="btn" id="nx">' + (i === T.examples.length - 1 ? 'Finish' : 'Next example →') + '</button></div>';
+        var e = T.exits[path.join('-')]; lit.exit = path.join('-'); $('#ttree').innerHTML = window.DECK.tree(lit); if (clean) { correct++; addXP(S.games.TREE ? 2 : 10); }
+        $('#tout').innerHTML = '<div class="down">↓</div><div class="treeq" style="border-color:var(--real)"><div class="eyebrow">Exit</div><h2>' + window.DECK.badge(window.DECK.EXIT2TYPE[path.join('-')], 1) + ' ' + e.name + '</h2><div class="pattern">' + e.pat.map(function (b) { return '<span class="' + (b[1] || 'n') + '">' + esc(b[0]) + '</span>'; }).join('') + '</div><div class="sentence">' + esc(ex.out) + '</div><small>' + esc(T.last) + '</small></div><div class="pager"><span></span><button class="btn" id="nx">' + (i === T.examples.length - 1 ? 'Finish' : 'Next example →') + '</button></div>';
         $('#nx').onclick = function () { i++; if (i < T.examples.length) show(); else gameDone('TREE', 'Path Finder', { correct: correct, total: T.examples.length }, '#/lab'); }; $('#nx').focus();
       }
       ask();
@@ -438,25 +438,20 @@
 
   /* ── guide ── */
   R.guide = function () {
-    setNav('guide'); var T = window.TREE.exits;
-    var row = function (k, when, truth) { var e = T[k]; return '<tr><td><b>' + e.name + '</b><br><small>' + when + '</small></td><td><div class="pattern" style="margin:0">' + e.pat.map(function (b) { return '<span class="' + (b[1] || 'n') + '" style="padding:2px 8px;font-size:.86rem">' + esc(b[0]) + '</span>'; }).join('') + '</div>' + esc(e.ex) + '</td><td>' + truth + '</td></tr>'; };
-    var o = '<div class="card"><div class="eyebrow">The whole map on one page</div><h1>🧭 Guide</h1><p class="idea">Ask two questions about each half: <b>When?</b> and <b>Real or imagined?</b> Then remember one rule: a past form that is not about past time means <b>one step away from reality</b>.</p><div class="legend"><span class="r">real</span><span class="a">imagined now · one step back</span><span class="p">imagined past · two steps back</span><span class="c">connector</span></div></div>';
-    o += '<div class="card"><h2>The six types</h2><div class="scroll"><table class="g"><tr><th>Name</th><th>Pattern and example</th><th>Truth line</th></tr>' +
-      row('real-always', 'Real · every time', 'none') + row('real-future', 'Real · one future time', 'none') + row('imag-cnow-rnow', 'Imagined · now or future', 'I don’t have a food truck (now).') + row('imag-cpast-rpast', 'Imagined · past', 'We didn’t check (then).') + row('imag-cpast-rnow', 'Past condition → result now', 'We didn’t bring it (then). We are wet (now).') + row('imag-cnow-rpast', 'Condition now/always → past result', 'I am stubborn (always). I didn’t listen (then).') + '</table></div></div>';
-    o += '<div class="card"><h2>The staircase</h2><div class="scroll">' + fmt(LESSONS.L5.explain[3]) + '</div><p><b>The ’d rule:</b> ’d + V3 = had · ’d + base verb = would · ’d have + V3 = would have.</p><p><b>The past ticket:</b> in a result, <i>have</i> + V3 carries you to the past. No ticket = about now.</p></div>';
-    o += '<div class="card"><h2>Words that tell you “this is a conditional”</h2><p><b>if</b> is only one of them. <b>I wish</b> and <b>If only</b> are conditional starters too: they open an imagined road with no result half, and the verb steps back in the same way.</p><div class="scroll"><table class="g"><tr><th>Word</th><th>It means</th><th>Example</th></tr>' + [
-      ['if', 'maybe (real) or imagine (step back)', 'If it rains, we’ll move inside.'], ['I wish · If only', 'imagined: the opposite is true', 'I wish we had a tent. · If only we had checked!'], ['when', 'I expect it to happen', 'When Mum gets home, I’ll ask her.'], ['unless', 'except if', 'We’ll sell outside unless it rains.'], ['as long as · provided / providing (that)', 'only if (a bargain)', 'You can go as long as you’re home by nine.'], ['in case', 'because maybe (act first)', 'Take extra ice in case it gets hot.'], ['even if', 'the result stays the same', 'Even if it rains, we’ll stay open.'], ['even though', 'it is a fact', 'Even though it rained, we stayed open.'], ['suppose · supposing · what if · imagine', 'picture this', 'Supposing we sold it warm?'], ['or (else) · otherwise', 'if not', 'Hurry up, or we’ll miss the crowd.'], ['only if', 'the one necessary condition', 'You can join only if your parents sign.'], ['whether or not', 'both ways, same result', 'We’re opening whether or not it’s sunny.'], ['Had / Were / Should + subject', 'formal if', 'Should you need help, please ask.'], ['but for · without + noun', 'if … not (imagined)', 'But for the storm, we’d have sold out.'], ['if so · if not', 'if the answer is yes / no', 'Are you free? If so, come and help.']
+    setNav('guide'); var o = window.DECK.guide();
+    o += '<div class="card"><h2>Every identifier in the lessons</h2><p><b>if</b> is only one identifier. <b>I wish</b> and <b>If only</b> are identifiers too: a condition with no result, and the verb steps back in the same way.</p><div class="scroll"><table class="g"><tr><th>Identifier</th><th>It means</th><th>Example</th></tr>' + [
+      ['if', 'maybe (real) or imagine (step back)', 'If it rains, we’ll move inside.'], ['I wish · If only', 'unreal: the opposite is true', 'I wish we had a tent. · If only we had checked!'], ['when', 'I expect it to happen', 'When Mum gets home, I’ll ask her.'], ['unless', 'except if', 'We’ll sell outside unless it rains.'], ['as long as · provided / providing (that)', 'only if (a bargain)', 'You can go as long as you’re home by nine.'], ['in case', 'because maybe (act first)', 'Take extra ice in case it gets hot.'], ['even if', 'the result stays the same', 'Even if it rains, we’ll stay open.'], ['even though', 'it is a fact', 'Even though it rained, we stayed open.'], ['suppose · supposing · what if · imagine', 'picture this', 'Supposing we sold it warm?'], ['or (else) · otherwise', 'if not', 'Hurry up, or we’ll miss the crowd.'], ['only if', 'the one necessary condition', 'You can join only if your parents sign.'], ['whether or not', 'both ways, same result', 'We’re opening whether or not it’s sunny.'], ['Had / Were / Should + subject', 'formal if', 'Should you need help, please ask.'], ['but for · without + noun', 'if … not (unreal): a hidden if', 'But for the storm, we’d have sold out.'], ['if so · if not', 'if the answer is yes / no', 'Are you free? If so, come and help.']
     ].map(function (r) { return '<tr><td><span class="c">' + r[0] + '</span></td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join('') + '</table></div></div>';
     o += '<div class="card"><h2>The distance family</h2><p>The same step back, outside if-sentences:</p><div class="uses"><div class="use"><b>wish / if only</b>I wish I {a|had} a tent. · I wish I {p|had brought} one. · I wish it {a|would stop} raining.</div><div class="use"><b>it’s time</b>It’s time we {a|went} home.</div><div class="use"><b>would rather</b>I’d rather you {a|didn’t} tell Mum.</div><div class="use"><b>as if</b>She talks as if she {a|owned} the school.</div><div class="use"><b>polite requests</b>{a|Could} you help me? · I {a|was} wondering if…</div></div></div>'.replace(/\{([rapc])\|([^}]*)\}/g, '<span class="$1">$2</span>');
     o += '<div class="card"><h2>Seven mistakes to stop making</h2><div class="watch">' + [['If it will rain tomorrow, we’ll cancel.', 'If it rains tomorrow, we’ll cancel.'], ['If I am rich, I will travel. (a dream)', 'If I were rich, I would travel.'], ['If I knew yesterday, I would go.', 'If I had known yesterday, I would have gone.'], ['If I would have known, …', 'If I had known, …'], ['Unless you don’t hurry, …', 'Unless you hurry, …'], ['In case it rains, I’ll stay home.', 'If it rains, I’ll stay home.'], ['I wish I have / I wish he will…', 'I wish I had / I wish he would…']].map(function (w) { return '<div><span class="x">' + w[0] + '</span><br><span class="ok">✓ ' + w[1] + '</span></div>'; }).join('') + '</div></div>';
     o += '<div class="card"><h2>All lessons</h2><div class="grid">' + Object.keys(LESSONS).map(function (id) { var L = LESSONS[id], un = unlocked(L.stop); return '<a class="tool" href="' + (un ? '#/lesson/' + id : '#/guide') + '" style="' + (un ? '' : 'opacity:.5') + '"><h3>' + (un ? '' : '🔒 ') + esc(L.title) + '</h3><small>' + esc(L.nick) + '</small><small>' + L.cefr + ' · ' + starsHtml(lstars(id)) + '</small></a>'; }).join('') + '</div></div>';
-    app.innerHTML = o;
+    app.innerHTML = o; window.DECK.wire(app);
   };
 
   /* ── tests ── */
   R.tests = function () {
-    setNav('tests'); var o = '<div class="card"><div class="eyebrow">Check-ups</div><h1>🎯 Tests</h1><p>No hints here. You see every answer and its reason at the end.</p></div><div class="grid">';
-    Object.keys(TESTS).forEach(function (id) { var t = TESTS[id], r = S.tests[id]; o += '<a class="tool" href="#/test/' + id + '"><span class="e">' + t.e + '</span><h3>' + esc(t.title) + '</h3><small>' + esc(t.sub) + '</small><small>' + (r ? 'Best: ' + r.best + ' / 20 · last: ' + r.last + ' / 20' : 'Not taken yet') + '</small></a>'; });
+    setNav('tests'); var tot = function (t) { var n = 0; t.parts.forEach(function (p) { n += p.items.length; }); return n; }; var o = '<div class="card"><div class="eyebrow">Check-ups</div><h1>🎯 Tests</h1><p>No hints here. You see every answer and its reason at the end.</p></div><div class="grid">';
+    Object.keys(TESTS).forEach(function (id) { var t = TESTS[id], r = S.tests[id]; o += '<a class="tool" href="#/test/' + id + '"><span class="e">' + t.e + '</span><h3>' + esc(t.title) + '</h3><small>' + esc(t.sub) + '</small><small>' + (r ? 'Best: ' + r.best + ' / ' + tot(t) + ' · last: ' + r.last + ' / ' + tot(t) : 'Not taken yet') + '</small></a>'; });
     o += '<a class="tool" href="#/write"><span class="e">✍️</span><h3>Writing Studio</h3><small>Three short writing tasks with a mistake radar and model answers.</small><small>' + Object.keys(S.write).length + ' of 3 done</small></a>';
     o += '<a class="tool" href="#/detours"><span class="e">🧹</span><h3>Detours</h3><small>Questions you missed in practice.</small><small>' + S.faults.length + ' waiting</small></a>';
     app.innerHTML = o + '</div>';
@@ -464,8 +459,8 @@
   R.test = function (id) {
     setNav('tests'); var t = TESTS[id]; if (!t) return R.tests(); var items = []; t.parts.forEach(function (p) { p.items.forEach(function (it) { it.part = p.title; items.push(it); }); }); touchStreak();
     runQuiz({ items: items, mode: 'test', back: '#/tests', onDone: function (r) {
-      var prev = S.tests[id] || { best: 0 }; S.tests[id] = { best: Math.max(prev.best, r.score), last: r.score, date: today() }; if (r.score > prev.best) addXP((r.score - prev.best) * 5); addMF(r.mf); save(); checkBadges(); if (r.score >= 16) { confetti(); sfx('star'); }
-      app.innerHTML = resultCard(t.title, r.score, r.total, r.score >= 18 ? 3 : r.score >= 16 ? 2 : r.score >= 10 ? 1 : 0, '', '<a class="btn sec" href="#/tests">Tests</a><a class="btn" href="#/">Map</a>') +
+      var prev = S.tests[id] || { best: 0 }; S.tests[id] = { best: Math.max(prev.best, r.score), last: r.score, date: today() }; if (r.score > prev.best) addXP((r.score - prev.best) * 5); addMF(r.mf); save(); checkBadges(); var pc = r.score / r.total; if (pc >= .8) { confetti(); sfx('star'); }
+      app.innerHTML = resultCard(t.title, r.score, r.total, pc >= .9 ? 3 : pc >= .8 ? 2 : pc >= .5 ? 1 : 0, '', '<a class="btn sec" href="#/tests">Tests</a><a class="btn" href="#/">Map</a>') +
         '<div class="card"><h2>Review</h2><ol class="review">' + r.res.map(function (x) { var key = x.it.t === 'mc' ? x.it.o[0] : x.it.acc[0]; return '<li><b>' + esc(x.it.t === 'kwt' ? x.it.q + ' (' + x.it.kw + ') → ' + x.it.pre + ' ___ ' + x.it.post : x.it.q) + '</b><br>' + (x.ok ? '<span class="r">✓ ' + esc(x.given) + '</span>' : '<span class="p">✗ ' + esc(x.given) + '</span> → <span class="r">' + esc(key) + '</span>') + '<br><small>' + esc(x.it.w) + '</small></li>'; }).join('') + '</ol></div>'; } });
   };
 

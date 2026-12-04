@@ -1,5 +1,5 @@
 /* The Map of Maybe — tensemap.js. The Time-Shift Board: one model for
-   (1) conditional numbers, allowed paths and tenses, (2) real vs imagined (the form you write vs the time you mean),
+   (1) conditional numbers, allowed paths and tenses, (2) real vs unreal (the form you write vs the time you mean),
    (3) time markers in each half. Built from T.Chris's tense grid plus a design review with Gemini and a second Fable pass.
    State = reality (R/I) + time of the IF half + time of the RESULT half (P past, N now/always, F future) + modal + markers. */
 (function () {
@@ -9,7 +9,7 @@
   var ROUTES = {
     'R-N-N': { chip: '0', name: 'Zero conditional', pat: 'If + present simple, present simple', always: true,
       i: ['If Bua ', 'brings', ' ice', ['every time', 'on fair days', 'every Saturday']], r: ['the desserts ', 'stay', ' cold', ['all day', 'for hours', 'until closing time']],
-      truth: 'Always true. Nothing is imagined, so there is no “but actually” line.' },
+      truth: 'Always true. Nothing is unreal, so there is no “but actually” line.' },
     'R-F-F': { chip: '1', name: 'First conditional', pat: 'If + present simple, will + verb',
       i: ['If Bua ', 'brings', ' ice', ['tomorrow', 'on Sunday', 'later']], r: ['the desserts ', '{M} stay', ' cold', ['all day', 'until three', 'all afternoon']],
       truth: 'A real possibility ahead. No “but actually” line.' },
@@ -27,25 +27,25 @@
       truth: 'Real: the speaker doesn’t know yet, and predicts from the clue.' },
     'I-N-N': { chip: '2', name: 'Second conditional', pat: 'If + past simple, would + verb',
       i: ['If we ', 'had', ' ice', ['right now', 'at this moment', 'now']], r: ['the desserts ', '{M} be', ' cold', ['', 'at the moment', 'this minute']],
-      truth: 'But actually: we don’t have ice (now), so the desserts aren’t cold.' },
-    'I-F-F': { chip: '2', name: 'Second conditional · an imagined future', pat: 'If + past simple, would + verb',
+      truth: 'Hidden fact: we don’t have ice (now), so the desserts aren’t cold.' },
+    'I-F-F': { chip: '2', name: 'Second conditional · an unreal future', pat: 'If + past simple, would + verb',
       i: ['If Bua ', 'brought', ' ice', ['tomorrow', 'on Sunday', 'next time']], r: ['the desserts ', '{M} stay', ' cold', ['all day', 'until three', 'all afternoon']],
       truth: 'I’m only imagining it. I don’t expect Bua to bring ice. (The same event with “brings … will” is a real plan.)' },
     'I-N-F': { chip: '2', name: 'Second conditional · condition now, result later', pat: 'If + past simple, would + verb',
       i: ['If we ', 'had', ' a cool box', ['', 'these days']], r: ['the desserts ', '{M} stay', ' cold', ['tomorrow', 'on Sunday', 'next week']],
-      truth: 'But actually: we don’t have a cool box, so they probably won’t stay cold.' },
+      truth: 'Hidden fact: we don’t have a cool box, so they probably won’t stay cold.' },
     'I-P-P': { chip: '3', name: 'Third conditional', pat: 'If + past perfect, would have + V3',
       i: ['If Bua ', 'had brought', ' ice', ['yesterday', 'last night', 'on Friday']], r: ['the desserts ', '{M} have stayed', ' cold', ['all day', 'until closing time', 'for hours']],
-      truth: 'But actually: she didn’t bring ice, so the desserts didn’t stay cold.' },
+      truth: 'Hidden fact: she didn’t bring ice, so the desserts didn’t stay cold.' },
     'I-P-N': { chip: 'm32', name: 'Mixed 3/2 · past condition, present result', pat: 'If + past perfect, would + verb',
       i: ['If Bua ', 'had brought', ' ice', ['this morning', 'yesterday', 'earlier']], r: ['the desserts ', '{M} still be', ' cold', ['now', 'right now', 'at the moment']],
-      truth: 'But actually: she didn’t bring ice (then), so the desserts aren’t cold (now).' },
+      truth: 'Hidden fact: she didn’t bring ice (then), so the desserts aren’t cold (now).' },
     'I-P-F': { chip: 'm32', name: 'Mixed 3/2 · past condition, future result', pat: 'If + past perfect, would + verb', c1: true,
       i: ['If Bua ', 'had ordered', ' ice', ['yesterday', 'last week', 'on Friday']], r: ['we ', '{M} have', ' cold desserts', ['tomorrow', 'on Sunday', 'next week']],
-      truth: 'But actually: she didn’t order any, so we won’t have cold desserts.' },
+      truth: 'Hidden fact: she didn’t order any, so we won’t have cold desserts.' },
     'I-N-P': { chip: 'm23', name: 'Mixed 2/3 · present condition, past result', pat: 'If + past simple, would have + V3', always: true,
       i: ['If we ', 'had', ' a cool box', ['', 'these days']], r: ['the desserts ', '{M} have stayed', ' cold', ['yesterday', 'last night', 'on Friday']],
-      truth: 'But actually: we don’t have a cool box (always true), so the desserts didn’t stay cold (then).' }
+      truth: 'Hidden fact: we don’t have a cool box (always true), so the desserts didn’t stay cold (then).' }
   };
   var BLOCK = {
     'R-N-P': 'A real result can’t come before its cause.', 'R-F-N': 'A real result can’t come before its cause.', 'R-F-P': 'A real result can’t come before its cause.',
@@ -68,11 +68,11 @@
     ['Yesterday Bua didn’t bring ice. Say your regret, starting with “If only”.', 'O-P']
   ];
 
-  /* I wish / If only: the same step back as an imagined if-half, with the result left unsaid */
+  /* I wish / If only: the same step back as an unreal if-half, with the result left unsaid */
   var WISH = {
-    P: { pre: 'Bua ', v: 'had brought', post: ' ice', mk: ['yesterday', 'this morning', 'on Friday'], stop: 0, tense: 'past perfect', about: 'a regret about the past', like: '3', truth: 'But actually: she didn’t bring ice (then). The verb is the same as in the if-half of the third conditional.' },
-    N: { pre: 'we ', v: 'had', post: ' ice', mk: ['right now', 'at the moment', ''], stop: 1, tense: 'past simple', about: 'a wish about now', like: '2', truth: 'But actually: we don’t have ice (now). The verb is the same as in the if-half of the second conditional.' },
-    F: { pre: 'Bua ', v: 'would bring', post: ' ice', mk: ['tomorrow', 'next time', 'on Sunday'], stop: 1, tense: 'would + verb', about: 'wanting someone to act', like: '', nostop: true, truth: 'But actually: I don’t expect her to. Use this for other people, not for yourself. For a real hope about the future, say “I hope Bua brings ice”.' }
+    P: { pre: 'Bua ', v: 'had brought', post: ' ice', mk: ['yesterday', 'this morning', 'on Friday'], stop: 0, tense: 'past perfect', about: 'a regret about the past', like: '3', truth: 'Hidden fact: she didn’t bring ice (then). The verb is the same as in the if-half of the third conditional.' },
+    N: { pre: 'we ', v: 'had', post: ' ice', mk: ['right now', 'at the moment', ''], stop: 1, tense: 'past simple', about: 'a wish about now', like: '2', truth: 'Hidden fact: we don’t have ice (now). The verb is the same as in the if-half of the second conditional.' },
+    F: { pre: 'Bua ', v: 'would bring', post: ' ice', mk: ['tomorrow', 'next time', 'on Sunday'], stop: 1, tense: 'would + verb', about: 'wanting someone to act', like: '', nostop: true, truth: 'Hidden fact: I don’t expect her to. Use this for other people, not for yourself. For a real hope about the future, say “I hope Bua brings ice”.' }
   };
   function deriveWish(s) {
     var w = WISH[s.it], only = s.st === 'only', st = only ? 'If only' : 'I wish', d = { wish: true, only: only, im: true, k: (only ? 'O-' : 'W-') + s.it, w: w };
@@ -170,9 +170,9 @@
   var RFORM = [['pres', 'present simple'], ['past', 'past simple'], ['will', 'will + verb'], ['would', 'would + verb'], ['wouldhave', 'would have + V3']];
   var PARTNER = { '2': 'will', '1': 'would', '0': 'wouldhave' };
   function whyNot(i, r) {
-    if (i === '2' && (r === 'would' || r === 'wouldhave')) return 'A present if-verb says REAL, but would says IMAGINED. The two halves must agree.';
+    if (i === '2' && (r === 'would' || r === 'wouldhave')) return 'A present if-verb says REAL, but would says UNREAL. The two halves must agree.';
     if (i === '2' && r === 'past') return 'A real result can’t come before its cause.';
-    if (i === '0') return 'Past perfect after if means an imagined past, so the result needs would, could or might.';
+    if (i === '0') return 'Past perfect after if means an unreal past, so the result needs would, could or might.';
     return 'That pair of forms is not on the map.';
   }
   /* meaning → tense: T.Chris's decision tree, grown to every allowed path (13 leaves), with the path for this sentence lit */
@@ -231,7 +231,7 @@
       if (d.lock) o += '<line x1="' + ix + '" y1="' + (YS.itok - 15) + '" x2="' + CX.N + '" y2="' + (YS.iverb + 26) + '" stroke="var(--real)" stroke-width="3" stroke-linecap="round"/><text x="' + (CX.N + 44) + '" y="' + (YS.iverb + 34) + '" font-size="10" fill="var(--real)">🔒 no will</text>';
       var fx = d.lock ? CX.N : ix, fy = d.lock ? YS.iverb + 26 : YS.itok - 15;
       o += '<line x1="' + fx + '" y1="' + fy + '" x2="' + (sx + 12) + '" y2="' + (YS.iverb + 17) + '" stroke="' + ic + '" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/>' + head(fx, fy, sx + 8, YS.iverb + 15, ic, 9);
-      o += '<text x="' + (sx + pw(d.ro.i[1]) / 2 + 6) + '" y="' + (YS.iverb + 4) + '" font-size="10.5" fill="' + ic + '">' + (d.wish && s.it === 'F' ? '← will steps back to would' : '← one step back = imagined') + '</text>';
+      o += '<text x="' + (sx + pw(d.ro.i[1]) / 2 + 6) + '" y="' + (YS.iverb + 4) + '" font-size="10.5" fill="' + ic + '">' + (d.wish && s.it === 'F' ? '← will steps back to would' : '← one step back = unreal') + '</text>';
     } else if (d.lock) {
       o += '<line x1="' + ix + '" y1="' + (YS.itok - 15) + '" x2="' + (sx + 12) + '" y2="' + (YS.iverb + 17) + '" stroke="var(--real)" stroke-width="3" stroke-linecap="round"/>' + head(ix, YS.itok - 15, sx + 8, YS.iverb + 15, 'var(--real)', 9);
       o += '<text x="' + (sx - pw(d.ro.i[1]) / 2 - 6) + '" y="' + (YS.iverb + 4) + '" text-anchor="end" font-size="10.5" fill="var(--real)">🔒 no will after if: present form</text>';
@@ -286,7 +286,7 @@
   function changed(p, s, d) {
     var c = [], SN = { 'if': 'If', wish: 'I wish', only: 'If only' };
     if ((p.s.st || 'if') !== (s.st || 'if')) c.push('starter: ' + SN[p.s.st || 'if'] + ' → ' + SN[s.st || 'if']);
-    if (p.s.re !== s.re) c.push((p.s.re === 'R' ? 'REAL → IMAGINED' : 'IMAGINED → REAL'));
+    if (p.s.re !== s.re) c.push((p.s.re === 'R' ? 'REAL → UNREAL' : 'UNREAL → REAL'));
     if (p.s.it !== s.it) c.push('IF time: ' + TNAME[p.s.it] + ' → ' + TNAME[s.it]);
     if (p.s.rt !== s.rt) c.push('RESULT time: ' + TNAME[p.s.rt] + ' → ' + TNAME[s.rt]);
     if (p.d.ro.i[1] !== d.ro.i[1]) c.push('if-verb: ' + p.d.ro.i[1] + ' → ' + d.ro.i[1]);
@@ -314,7 +314,7 @@
       function draw() {
         var d = derive(s), seg = function (name, cur, opts) { return '<div class="seg" data-seg="' + name + '">' + opts.map(function (o) { return '<button class="' + (o[0] === cur ? 'on' : '') + (o[2] ? ' lock' : '') + '" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>'; };
         var times = function (which) { return ['P', 'N', 'F'].map(function (t) { var k = which === 'it' ? null : s.re + '-' + s.it + '-' + t; return [t, TNAME[t] + (k && !ROUTES[k] ? ' 🔒' : ''), k && !ROUTES[k]]; }); };
-        var o = H.back('#/lab', 'Workshop') + '<div class="card tm"><div class="eyebrow">Numbers · tenses · real or imagined · time markers</div><h1>🗺️ Time-Shift Board</h1>' +
+        var o = H.back('#/lab', 'Workshop') + '<div class="card tm"><div class="eyebrow">Numbers · tenses · real or unreal · time markers</div><h1>🗺️ Time-Shift Board</h1>' +
           '<div class="tm-dir" role="group" aria-label="Direction"><button class="' + (dir === 'M' ? 'on' : '') + '" data-dir="M"><b>Meaning → tense</b><small>I’m writing: I know what I mean</small></button><button class="' + (dir === 'T' ? 'on' : '') + '" data-dir="T"><b>Tense → meaning</b><small>I’m reading: I see the verbs</small></button></div>' +
           '<p>' + (dir === 'M' ? 'Answer the questions about your <b>meaning</b>. The tree gives the number, and the board shows the tenses to write.' : 'Choose the <b>verb forms</b> you can see. The board shows the number, and the time and reality they mean.') + '</p>';
         var starter = '<b>Starter</b>' + seg('st', s.st, [['if', 'If'], ['wish', 'I wish'], ['only', 'If only']]);
@@ -323,16 +323,16 @@
         var modal = '<b>Modal</b>' + seg('mo', d.modal ? String(s.mo) : '-', MOD[s.re].map(function (m, i) { return [String(i), m]; }));
         if (d.wish) {
           o += '<div class="tm-ctl">' + starter + (dir === 'M' ? '<b>The wish is about</b>' + seg('wt', s.it, [['P', 'the past'], ['N', 'now'], ['F', 'someone acting (future)']]) : '<b>Verb after ' + (d.only ? 'if only' : 'wish') + '</b>' + seg('wt', s.it, [['P', 'past perfect · had + V3'], ['N', 'past simple · V2'], ['F', 'would + verb']])) + '</div>' +
-            '<div class="viz">' + wishTree(s, d) + '<div class="cap"><b>I wish</b> and <b>If only</b> mark an imagined situation, just as <b>if</b> does in the second and third conditionals. The verb takes the same step back. <b>If only</b> is stronger.</div></div>' +
-            (dir === 'T' ? '<div class="tm-means"><b>This form means:</b> <span class="pill">IMAGINED</span><span class="pill">about: ' + { P: 'the past', N: 'now', F: 'the future' }[s.it] + '</span></div>' : '');
+            '<div class="viz">' + wishTree(s, d) + '<div class="cap"><b>I wish</b> and <b>If only</b> mark an unreal situation, just as <b>if</b> does in the second and third conditionals. The verb takes the same step back. <b>If only</b> is stronger.</div></div>' +
+            (dir === 'T' ? '<div class="tm-means"><b>This form means:</b> <span class="pill">UNREAL</span><span class="pill">about: ' + { P: 'the past', N: 'now', F: 'the future' }[s.it] + '</span></div>' : '');
         } else if (dir === 'M') {
           o += '<div class="tm-ctl">' + starter + '</div><div class="viz">' + tree(s, d) + '<div class="cap">Three questions: real or unreal, when the cause is, when the result is. Tap any box. Every allowed path is here; a time that is missing is not possible.</div></div>' +
-            '<div class="tm-ctl"><b>Real?</b>' + seg('re', s.re, [['R', 'Real'], ['I', 'Imagined']]) +
+            '<div class="tm-ctl"><b>Real?</b>' + seg('re', s.re, [['R', 'Real'], ['I', 'Unreal']]) +
             '<b>Cause (IF): when?</b>' + seg('it', s.it, times('it')) + '<b>Result: when?</b>' + seg('rt', s.rt, times('rt')) + modal + '</div>';
         } else {
           var same = FORMS[d.istop + '|' + d.rform];
           o += '<div class="tm-ctl">' + starter + chips + '<b>IF verb</b>' + seg('fi', String(d.istop), IFORM) + '<b>RESULT verb</b>' + seg('fr', d.rform, RFORM.map(function (r) { return [r[0], r[1].replace('will', MOD.R[s.mo]).replace('would', MOD.I[s.mo]), !FORMS[d.istop + '|' + r[0]]]; })) + modal + '</div>';
-          o += '<div class="tm-means"><b>These forms mean:</b> <span class="pill">' + (d.im ? 'IMAGINED' : 'REAL') + '</span><span class="pill">cause: ' + TNAME[s.it].toLowerCase() + '</span><span class="pill">result: ' + TNAME[s.rt].toLowerCase() + '</span>' +
+          o += '<div class="tm-means"><b>These forms mean:</b> <span class="pill">' + (d.im ? 'UNREAL' : 'REAL') + '</span><span class="pill">cause: ' + TNAME[s.it].toLowerCase() + '</span><span class="pill">result: ' + TNAME[s.rt].toLowerCase() + '</span>' +
             (same.length > 1 ? '<div class="row" style="margin-top:6px"><small>The same forms fit ' + same.length + ' meanings. The <u class="tmk">time marker</u> decides:</small>' + same.map(function (k) { var p = k.split('-'); return '<button class="btn sec sm' + (k === d.k ? ' on' : '') + '" data-same="' + k + '">' + TNAME[p[1]].toLowerCase() + ' → ' + TNAME[p[2]].toLowerCase() + '</button>'; }).join('') + '</div>' : '') + '</div>';
         }
         if (msg) o += '<p class="tm-msg">' + H.esc(msg) + '</p>';
@@ -372,7 +372,7 @@
           app.querySelector('#tm-quit').onclick = function () { mi = -1; msg = ''; draw(); };
           app.querySelector('#tm-check').onclick = function () {
             if (d.k === MISSIONS[mi][1]) { H.sfx('good'); if (!solved[mi]) { solved[mi] = 1; H.xp(5, MISSIONS[mi][1]); } msg = '✅ Yes: ' + d.ro.name + '. ' + (Object.keys(solved).length === MISSIONS.length ? 'All missions done!' : 'Tap Missions for the next one.'); if (Object.keys(solved).length === MISSIONS.length && H.done) H.done(); }
-            else { H.sfx('bad'); var t = MISSIONS[mi][1].split('-'); var wm = t[0] === 'W' || t[0] === 'O'; msg = '✗ Not yet. ' + (wm ? (!d.wish || d.k.charAt(0) !== t[0] ? 'Check the Starter: this one does not begin with “if”' + (t[0] === 'O' ? ' alone.' : '.') : 'Check WHEN the wish is about.') : d.wish ? 'This one needs both halves. Set the Starter to If.' : t[0] !== s.re ? 'Is it real, or only imagined?' : t[1] !== s.it ? 'Check WHEN the IF half is.' : 'Check WHEN the RESULT is.'); }
+            else { H.sfx('bad'); var t = MISSIONS[mi][1].split('-'); var wm = t[0] === 'W' || t[0] === 'O'; msg = '✗ Not yet. ' + (wm ? (!d.wish || d.k.charAt(0) !== t[0] ? 'Check the Starter: this one does not begin with “if”' + (t[0] === 'O' ? ' alone.' : '.') : 'Check WHEN the wish is about.') : d.wish ? 'This one needs both halves. Set the Starter to If.' : t[0] !== s.re ? 'Is it real, or only unreal?' : t[1] !== s.it ? 'Check WHEN the IF half is.' : 'Check WHEN the RESULT is.'); }
             draw();
           };
         }

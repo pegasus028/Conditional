@@ -3,13 +3,13 @@ window.TESTS = {
   T1: { title: "Unit 6 Grammar Check", e: "📘", sub: "20 typed answers · the same shape as the test on p.81 of your book (new sentences)", parts: [
     { title: "Part A · Put the verb in the correct form", items: [
       { t: "gap", k: "f", q: "If I were you, I ___ (not drink) that. It smells strange.", acc: ["wouldn't drink", "would not drink", "shouldn't drink", "should not drink"], w: "Advice with If I were you → would + verb." },
-      { t: "gap", k: "f", q: "Mint would have made more rice if she ___ (know) so many people were coming.", acc: ["had known"], w: "Imagined past → had + V3 after if." },
+      { t: "gap", k: "f", q: "Mint would have made more rice if she ___ (know) so many people were coming.", acc: ["had known"], w: "Unreal past → had + V3 after if." },
       { t: "gap", k: "f", q: "If Fah had given me her address, I ___ (send) her a postcard last week.", acc: ["would have sent", "would've sent", "could have sent", "might have sent"], w: "Past result → would have + V3." },
       { t: "gap", k: "f", q: "If you add two and two, you ___ (get) four.", acc: ["get", "will get"], w: "Always true → present + present (will get is also possible)." },
       { t: "gap", k: "f", q: "If you see Bua tomorrow, ___ (you / tell) her about the meeting?", acc: ["will you tell", "can you tell", "could you tell", "would you tell", "are you going to tell"], w: "A real future: present after if, will in the question." },
-      { t: "gap", k: "f", q: "We would have had a great time if it ___ (not rain) all day yesterday.", acc: ["hadn't rained", "had not rained"], w: "Imagined past → hadn’t + V3." },
+      { t: "gap", k: "f", q: "We would have had a great time if it ___ (not rain) all day yesterday.", acc: ["hadn't rained", "had not rained"], w: "Unreal past → hadn’t + V3." },
       { t: "gap", k: "f", q: "If the bus is late again tomorrow, I ___ (walk) to school.", acc: ["will walk", "'ll walk", "might walk", "may walk", "am going to walk", "'m going to walk", "can walk", "shall walk"], w: "A real future → will + verb in the result." },
-      { t: "gap", k: "f", q: "I ___ (buy) you an ice cream if I had any money on me.", acc: ["would buy", "could buy"], w: "Imagined now → would + verb." }
+      { t: "gap", k: "f", q: "I ___ (buy) you an ice cream if I had any money on me.", acc: ["would buy", "could buy"], w: "Unreal now → would + verb." }
     ] },
     { title: "Part B · Rewrite with the word given (2–5 words)", items: [
       { t: "kwt", k: "f", q: "You won’t catch the bus if you don’t leave now.", kw: "UNLESS", pre: "You won’t catch the bus", post: "now.", acc: ["unless you leave"], w: "if you don’t leave → unless you leave." },
@@ -32,11 +32,11 @@ window.TESTS = {
   T2: { title: "The C1 Summit", e: "🏔️", sub: "20 questions on everything, from mixed conditionals to Had I known", parts: [
     { title: "Meaning and form, all roads", items: [
       { t: "mc", k: "m", q: "“If I’d saved my pocket money, I could afford the ticket now.” What is true?", o: ["She didn’t save, and she can’t afford it.", "She saved, and she can afford it.", "She is saving now and will buy it later.", "She saved, but the ticket has sold out."], w: "Mixed 3/2: past condition (didn’t save), present result (can’t afford)." },
-      { t: "gap", k: "f", q: "I don’t speak Japanese. If I ___ (speak) it, I would have talked to the exchange students last week.", acc: ["spoke"], w: "Imagined now (always) → past form. Mixed 2/3." },
+      { t: "gap", k: "f", q: "I don’t speak Japanese. If I ___ (speak) it, I would have talked to the exchange students last week.", acc: ["spoke"], w: "Unreal now (always) → past form. Mixed 2/3." },
       { t: "mc", k: "f", q: "___ you require a receipt, please ask at the desk.", o: ["Should", "Would", "Did", "Had"], w: "Should + subject + verb = formal ‘if’." },
       { t: "kwt", k: "f", q: "If it hadn’t been for the traffic, we would have arrived on time.", kw: "BUT", pre: "", post: "the traffic, we would have arrived on time.", acc: ["but for"], w: "If it hadn’t been for + noun → But for + noun." },
       { t: "mc", k: "f", q: "Had she ___ the email, she would have replied at once.", o: ["seen", "saw", "see", "seeing"], w: "Had + subject + V3." },
-      { t: "mc", k: "f", q: "___ I won a million baht tomorrow, I wouldn’t buy that phone. I simply don’t like it.", o: ["Even if", "Even though", "Unless", "In case"], w: "It is imagined, and the result stays the same → even if." },
+      { t: "mc", k: "f", q: "___ I won a million baht tomorrow, I wouldn’t buy that phone. I simply don’t like it.", o: ["Even if", "Even though", "Unless", "In case"], w: "It is unreal, and the result stays the same → even if." },
       { t: "gap", k: "f", q: "It’s time we ___ (leave). The last train is at midnight.", acc: ["left", "were leaving"], w: "It’s time + subject + past form." },
       { t: "mc", k: "f", q: "She spends money as if she ___ a millionaire. She isn’t.", o: ["were", "is", "will be", "has been"], w: "as if + past form for something that isn’t real." },
       { t: "mc", k: "m", q: "Which sentence is correct?", o: ["If Dad said he’d be late, he’s probably still at work.", "If Dad would say he’s late, he’s still at work.", "If Dad will said he’s late, he’s still at work.", "If Dad had say he’s late, he’s still at work."], w: "A clue about the real past and a conclusion about now. Normal tenses." },
@@ -46,7 +46,7 @@ window.TESTS = {
       { t: "mc", k: "f", q: "Were I ___ the choice again, I would do exactly the same.", o: ["to make", "make", "made", "to making"], w: "Were + subject + to + verb." },
       { t: "mc", k: "m", q: "Which sentence is the most formal?", o: ["Should you have any concerns, please contact us.", "If you have any concerns, just tell us.", "Got any concerns? Tell us.", "If you’ve got concerns, let us know."], w: "Inversion with should is the most formal way to say ‘if’." },
       { t: "gap", k: "f", q: "If only I ___ (not leave) my jacket on the bus an hour ago. I’m freezing.", acc: ["hadn't left", "had not left"], w: "A regret about the past → hadn’t + V3." },
-      { t: "mc", k: "f", q: "Supposing you ___ a bag of money on the bus, what would you do?", o: ["found", "will find", "had found", "would find"], w: "Imagined: past form after supposing, would in the question." },
+      { t: "mc", k: "f", q: "Supposing you ___ a bag of money on the bus, what would you do?", o: ["found", "will find", "had found", "would find"], w: "Unreal: past form after supposing, would in the question." },
       { t: "mc", k: "f", q: "Which sentence is correct?", o: ["If you’ll follow me, I’ll show you to your seat.", "If I’ll see Fah tomorrow, I’ll tell her.", "If the bus will come late, we’ll miss the film.", "If you would have asked, I’d have helped."], w: "will after if is right here because it means ‘be willing to’." },
       { t: "mc", k: "f", q: "I’ll be really upset ___ Fah doesn’t come to my birthday.", o: ["if", "unless", "in case", "provided"], w: "Her not coming is the cause. unless can’t be used here." },
       { t: "mc", k: "f", q: "Essay sentence: “If governments invested more in buses, fewer people ___ to work.”", o: ["would drive", "will drive", "drove", "would have driven"], w: "Past form after if pairs with would + verb." },

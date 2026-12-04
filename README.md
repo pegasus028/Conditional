@@ -1,7 +1,7 @@
 # The Map of Maybe
 
 A self-study app on English conditional sentences, from zero conditional to CEFR C1, built for Mikii by T.Chris.
-It covers all the grammar in Gateway to the World B2 Unit 6 (zero, first, second and third conditionals, *unless, as long as, provided / providing (that), in case*, *I wish / If only*) and goes on to mixed conditionals, other connectors, inversion and hidden conditions.
+It covers all the grammar in Gateway to the World B2 Unit 6 (zero, first, second and third conditionals, *unless, as long as, provided / providing (that), in case*, *I wish / If only*) and goes on to mixed conditionals, other identifiers, inversion and hidden conditions.
 
 Live: https://pegasus028.github.io/Conditional/ · Hub game: https://pegasus028.github.io/Conditional/hub/
 
@@ -23,7 +23,7 @@ read the chapter → learn the lesson → practise → play the Workshop game �
 | 9 | The Letter | inversion, but for / without, the distance family |
 | 10 | The Whole Map | choosing well, IELTS use |
 
-Workshop tools (visual): the Time-Shift Board, the Two Dials Machine, the Path Finder decision tree, the Step-Back Staircase, Build-a-Verb, the Two-Pin Timeline, sorting labs and sentence builders.
+Workshop tools (visual): the Time-Shift Board, the Two Questions Machine, the Path Finder decision tree, the Step-Back Staircase, Build-a-Verb, the Two-Pin Timeline, sorting labs and sentence builders.
 Tests: a Unit 6 Grammar Check in the coursebook's shape, the C1 Summit, and three writing tasks with a pattern checker.
 Progress is saved on the device only (`localStorage` key `mapofmaybe.v1`). "Copy my report" on the Me page gives a text summary for LINE.
 
@@ -33,6 +33,7 @@ Progress is saved on the device only (`localStorage` key `mapofmaybe.v1`). "Copy
 index.html, app.css, app.js   the shell and engine (no content inside)
 lab.js                        the Workshop game engines
 tensemap.js                   the Time-Shift Board: two directions (meaning → tense with T.Chris's decision tree, tense → meaning), time markers, his tense grid
+deck.js                       everything taken from the slide deck 'Tense is Distance' v6: type cards, circled labels, timeline, decision tree, Guide, Deck Check test
 speech.js                     turns lesson and story text into read-aloud text
 data/lessons.js               stops and the 13 lessons with their questions
 data/games.js                 Workshop games, Two Dials data, decision tree
@@ -50,7 +51,7 @@ tools/                        checks and the recording script
 
 - Multiple-choice items: write the **correct answer first** in `o`; the app shuffles.
 - Typed items: list accepted answers in `acc`, lower case, full forms only (a student's `'d` is expanded by the checker).
-- Colour marks in text: `{r|real}` green, `{a|imagined now}` amber, `{p|imagined past}` red, `{c|connector}` violet.
+- Colour marks in text: `{r|real}` green, `{a|unreal now}` amber, `{p|unreal past}` red, `{c|identifier}` violet.
 - Story lines the reader can tap: `[[sentence|label|note]]`.
 - After any change run `node tools/validate.js`, then `node tools/flow.js` with a local server on port 8110 (`python3 -m http.server 8110`).
 - Change the `?v=` value in `index.html` so browsers load the new files.

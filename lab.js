@@ -70,7 +70,7 @@
 
   /* ── stairs: move each verb brick to the right step ── */
   Lab.stairs = function (g, st, H, done) {
-    var R = g.rounds, i = 0, ok = 0, LAB = [['Real', 'r'], ['Imagined now', 'a'], ['Imagined past', 'p']];
+    var R = g.rounds, i = 0, ok = 0, LAB = [['Real', 'r'], ['Unreal now', 'a'], ['Unreal past', 'p']];
     (function show() {
       var r = R[i], verbs = r.parts.filter(function (p) { return typeof p !== 'string'; }), lv = verbs.map(function () { return r.lvl === 0 ? 1 : 0; }), tries = 0, locked = false;
       function sentence() { var k = 0; return r.parts.map(function (p) { if (typeof p === 'string') return H.esc(p); var s = '<span class="' + LAB[lv[k]][1] + '">' + H.esc(p[lv[k]]) + '</span>'; k++; return s; }).join(''); }
@@ -82,8 +82,8 @@
         Array.prototype.forEach.call(st.querySelectorAll('.step'), function (b) { b.onclick = function () { lv[+b.getAttribute('data-k')] = +b.getAttribute('data-l'); H.sfx('tap'); draw(); }; });
         var ck = st.querySelector('#g-check'); if (ck) ck.onclick = function () {
           tries++; var good = lv.every(function (x) { return x === r.lvl; });
-          if (good) { if (tries === 1) { ok++; H.xp(8); } H.sfx('good'); locked = true; draw('<div class="fb good">✓ ' + (r.lvl === 0 ? 'Real road: no step back.' : r.lvl === 1 ? 'Imagined now: every verb takes one step back.' : 'Imagined past: every verb takes two steps back.') + '</div>'); }
-          else if (tries < 2) { H.sfx('bad'); draw('<div class="fb hint">💡 ' + (lv[0] !== lv[1] ? 'Both halves step together here. ' : '') + 'Read the situation: is it real, imagined now, or imagined in the past?</div>'); }
+          if (good) { if (tries === 1) { ok++; H.xp(8); } H.sfx('good'); locked = true; draw('<div class="fb good">✓ ' + (r.lvl === 0 ? 'Real road: no step back.' : r.lvl === 1 ? 'Unreal now: every verb takes one step back.' : 'Unreal past: every verb takes two steps back.') + '</div>'); }
+          else if (tries < 2) { H.sfx('bad'); draw('<div class="fb hint">💡 ' + (lv[0] !== lv[1] ? 'Both halves step together here. ' : '') + 'Read the situation: is it real, unreal now, or unreal in the past?</div>'); }
           else { H.sfx('bad'); lv = verbs.map(function () { return r.lvl; }); locked = true; draw('<div class="fb bad">Here is the answer. ' + (r.lvl === 0 ? 'It is real, so no step back.' : r.lvl === 1 ? 'Not real now → one step back.' : 'Not real, and in the past → two steps back.') + '</div>'); }
         };
         var nb = st.querySelector('#g-next'); if (nb) { nb.focus(); nb.onclick = function () { i++; if (i < R.length) show(); else done({ correct: ok, total: R.length }); }; }
@@ -99,7 +99,7 @@
       var r = R[i], pick = { m: null, h: null, v: null }, tries = 0, locked = false;
       function built() { return (pick.m || '…') + (pick.h ? ' have' : '') + ' ' + (pick.v === null ? '…' : r.v[pick.v]); }
       function judge() {
-        if (pick.m === 'will') return 'will belongs to the real road. This result is imagined, so step back.';
+        if (pick.m === 'will') return 'will belongs to the real road. This result is unreal, so step back.';
         if (r.have && !pick.h) return 'No past ticket. Without have, the result is about now.';
         if (!r.have && pick.h) return 'The result is about now, so it needs no past ticket.';
         if (pick.h && pick.v !== 2) return 'After have, use V3 (the past participle).';
@@ -138,7 +138,7 @@
         Array.prototype.forEach.call(st.querySelectorAll('.seg button'), function (b) { b.onclick = function () { pick[b.getAttribute('data-key')] = b.getAttribute('data-v'); H.sfx('tap'); draw(); }; });
         var ck = st.querySelector('#g-check'); if (ck) ck.onclick = function () {
           var good = pick.c === r.c && pick.r === r.r; if (good) { ok++; H.xp(8); } H.sfx(good ? 'good' : 'bad'); pick = { c: r.c, r: r.r }; locked = true;
-          draw('<div class="fb ' + (good ? 'good' : 'bad') + '">' + (good ? '✓ ' : 'Look at the verbs: ') + '<b>' + NAME[r.c + '-' + r.r] + '</b>. ' + (r.c === 'past' ? 'had + V3 = past.' : 'A past form alone = imagined now.') + ' ' + (r.r === 'past' ? 'would have + V3 = past result.' : 'would + verb = result now.') + '</div>');
+          draw('<div class="fb ' + (good ? 'good' : 'bad') + '">' + (good ? '✓ ' : 'Look at the verbs: ') + '<b>' + NAME[r.c + '-' + r.r] + '</b>. ' + (r.c === 'past' ? 'had + V3 = past.' : 'A past form alone = unreal now.') + ' ' + (r.r === 'past' ? 'would have + V3 = past result.' : 'would + verb = result now.') + '</div>');
         };
         var nb = st.querySelector('#g-next'); if (nb) { nb.focus(); nb.onclick = function () { i++; if (i < R.length) show(); else done({ correct: ok, total: R.length }); }; }
       }

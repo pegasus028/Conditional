@@ -1,6 +1,28 @@
 # QA report: The Map of Maybe
 
-## Full audit, 4 December 2026 (overnight)
+## Aligned with the slide deck "Tense is Distance" v6, 4 December 2026 (evening)
+
+T.Chris asked for every part of the app to follow v6 of the deck, because the earlier wording was not clear.
+
+### What changed
+- **New file `deck.js`** holds everything taken from the deck: the six type definitions, the circled labels (0, 1, 2, 3, M 3/2, M 2/3), the PAST · NOW · FUTURE timeline (past left, now middle, future right; cause and result placed by verb form), the decision tree (Real? → Result: certain? / Cause: present? → Result: now or future? / Result: present?), the staircase, inversion tiles that travel into the new order, the two modal tables, the identifier map, the master matrix and the five questions.
+- **Guide** is now the deck, part by part (Parts 1 to 6), followed by the full identifier table, the distance family and the seven mistakes.
+- **Every lesson** opens with a "From the slides" block: the type card with its circle, tiles, timeline, hidden fact and its route on the tree (L1, L2, L4, L7, L9), or the matching deck slide (L3, L5, L6, L8, L10 to L13). The old two-lane road picture is no longer used in lessons.
+- **Path Finder** uses the deck's tree and wording and lights the path on the tree as each question is answered.
+- **Two Questions Machine** (was Two Dials): question 1 Real?, question 2 When?, with the deck timeline.
+- **Deck Check** (test T0): the deck's six test questions, with reasons that name no option number because the app shuffles.
+- **Home** opens with "Tense is not only time. Tense is distance."
+- **Words:** imagined → unreal, connector → identifier, truth line / "But actually" → hidden fact, in all lessons, games, tests and tools. The six type lessons now open with the deck's own definitions.
+
+### Checks
+`tools/validate.js` OK (13 lessons, 154 items + 6 Deck Check items), `tools/flow.js` ALL OK, `tools/rules-test.js` OK, Deck Check played to 6/6, no sideways scroll at 390 px in dark mode on Guide, lessons, Path Finder and the machine.
+
+### Still to do
+- **Read-aloud for the 13 lessons was not re-recorded.** The recording service could not be reached from the cloud session this time, so lesson pages use the device's British voice until `python tools/make-audio.py --prune` is run on a PC. Story pages still play their Sonia recordings (their spoken text did not change).
+- Item ids did not change. XP "already earned" marks are keyed on the question text, so the few questions whose wording changed can pay their first-time XP once more.
+- The Two-Pin Timeline game still places pins by the time each half is about (the dates of the hidden facts); the deck's timeline places boxes by verb form.
+
+## Earlier review: full audit, 4 December 2026 (overnight)
 
 ### What was tested
 - **Load check.** Every script parses; `tools/validate.js` passes (13 lessons, 154 items, 11 games, 46 story tags).
