@@ -192,28 +192,24 @@ window.GAMES = {
 /* Two Questions Machine — one event in every cell of the grid. cells: [time][real?] */
 window.DIALS = [
   { name: "the rain and the stall", cells: {
-    "past-real": ["If it {r|rained}, we {r|moved} the stall inside.", "A real past habit: every time it rained, that is what we did.", "Real past", 0],
     "now-real": ["If it {r|rains}, we {r|move} the stall inside.", "Always true: that is our rule.", "Zero conditional", 0],
     "future-real": ["If it {r|rains} on Saturday, we{r|’ll move} the stall inside.", "A real possibility ahead. No hidden fact.", "First conditional", 0],
     "past-imag": ["If it {p|had rained} last Saturday, we {p|would have moved} the stall inside.", "Hidden fact: it didn’t rain, and we didn’t move.", "Third conditional", 2],
     "now-imag": ["If it {a|were} raining now, we{a|’d move} the stall inside.", "Hidden fact: it isn’t raining now.", "Second conditional", 1],
     "future-imag": ["If it {a|rained} on Saturday, we{a|’d move} the stall inside.", "I’m only imagining it. I don’t expect rain.", "Second conditional", 1] } },
   { name: "Fah and the early bus", cells: {
-    "past-real": ["If Fah {r|caught} the early bus, she {r|got} to school first.", "A real past habit, last term.", "Real past", 0],
     "now-real": ["If Fah {r|catches} the early bus, she {r|gets} to school first.", "Always true: this is what happens.", "Zero conditional", 0],
     "future-real": ["If Fah {r|catches} the early bus tomorrow, she{r|’ll get} here first.", "A real possibility ahead. No hidden fact.", "First conditional", 0],
     "past-imag": ["If Fah {p|had caught} the early bus, she {p|would have got} here first.", "Hidden fact: she didn’t catch it, and she wasn’t first.", "Third conditional", 2],
     "now-imag": ["If Fah {a|were} on the early bus now, she{a|’d be} here in five minutes.", "Hidden fact: she isn’t on the early bus.", "Second conditional", 1],
     "future-imag": ["If Fah {a|caught} the early bus tomorrow, she{a|’d get} here first.", "I’m only imagining it. She never gets up that early.", "Second conditional", 1] } },
   { name: "Mint and her homework", cells: {
-    "past-real": ["If Mint {r|finished} her homework early, she {r|helped} Yai in the shop.", "A real past habit, when she was younger.", "Real past", 0],
     "now-real": ["If Mint {r|finishes} her homework early, she {r|helps} Yai in the shop.", "Always true: her routine.", "Zero conditional", 0],
     "future-real": ["If Mint {r|finishes} her homework early tonight, she {r|can help} Yai.", "A real possibility ahead. The result uses can, not will.", "First conditional", 0],
     "past-imag": ["If Mint {p|had finished} her homework early, she {p|could have helped} Yai.", "Hidden fact: she didn’t finish early, so she couldn’t help.", "Third conditional", 2],
     "now-imag": ["If Mint {a|had} no homework today, she {a|could help} Yai.", "Hidden fact: she has homework today.", "Second conditional", 1],
     "future-imag": ["If Mint {a|finished} her homework early tonight, she {a|could help} Yai.", "I’m only imagining it. She has far too much.", "Second conditional", 1] } },
   { name: "the prize", cells: {
-    "past-real": ["If a stall {r|won} the prize, the school {r|put} its photo on the wall.", "A real past habit: what the school used to do.", "Real past", 0],
     "now-real": ["If a stall {r|wins} the prize, the school {r|puts} its photo on the wall.", "Always true: the school’s tradition.", "Zero conditional", 0],
     "future-real": ["If we {r|win} the prize, we{r|’ll go} to Chiang Mai.", "I’m planning for it. A real possibility.", "First conditional", 0],
     "past-imag": ["If we {p|had won} the prize, we {p|would have gone} to Chiang Mai.", "Hidden fact: we didn’t win, and we didn’t go.", "Third conditional", 2],
@@ -238,7 +234,7 @@ window.TREE = {
     "imag-cpast-rnow": { name: "Mixed 3/2", pat: [["If", "c"], ["had + V3", "p"], [",", ""], ["would + verb", "a"]], ex: "If we had brought the tent, we wouldn’t be wet now.", steps: 2 },
     "imag-cnow-rpast": { name: "Mixed 2/3", pat: [["If", "c"], ["past", "a"], [",", ""], ["would have + V3", "p"]], ex: "If I weren’t so stubborn, I would have listened.", steps: 1 }
   },
-  last: "Last check: is ‘if’ the best word? except if → unless · only if → as long as / provided · because maybe → in case · same result either way → even if. Real past habits and clue sentences (If she said that, she was joking) just use the tense that is true.",
+  last: "Last check: is ‘if’ the best word? except if → unless · only if → as long as / provided · because maybe → in case · same result either way → even if.",
   examples: [
     { s: "Mint doesn’t have a bike. Imagine she does: she rides to school.", path: ["imag", "cnow", "rnow"], out: "If Mint had a bike, she would ride to school." },
     { s: "Water at 0°C: ice. It happens every time.", path: ["real", "always"], out: "If water reaches 0°C, it freezes." },

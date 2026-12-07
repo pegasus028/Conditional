@@ -43,8 +43,7 @@ window.LESSONS = {
       ["If you mix red and white, you would get pink.", "If you mix red and white, you get pink.", "It is always true, so no would."]
     ],
     deeper: [
-      "<b>will</b> is also possible when you predict one result right now: <i>If you leave that ice there, it will melt.</i> The present + present form says “every time”.",
-      "The same road exists in the past for old habits: <i>When I was little, if it {r|rained}, we {r|stayed} inside.</i> Past + past, and nothing is unreal."
+      "<b>will</b> is also possible when you predict one result right now: <i>If you leave that ice there, it will melt.</i> The present + present form says “every time”."
     ],
     items: [
       { t: "mc", k: "m", q: "“If Mint drinks bubble tea after 8 p.m., she can’t sleep.” What does this tell us?", o: ["It happens every time she does it.", "It happened once, last night.", "She is only imagining it.", "It will happen just once, tomorrow night."], h: "Look at the two verbs. Are they about one day or about any day?", w: "Present + present describes a habit: the same result every time." },
@@ -212,8 +211,7 @@ window.LESSONS = {
     ],
     deeper: [
       "<b>The ’d rule.</b> ’d + V3 = <i>had</i>. ’d + base verb = <i>would</i>. So <i>If I’d known, I’d have come</i> = If I <b>had</b> known, I <b>would</b> have come.",
-      "<b>must</b> has no step-back form. Say <i>would have to</i>: <i>If I lived further away, I’d have to get up at five.</i>",
-      "A past form after if is sometimes just real past time: <i>If it rained, we stayed in.</i> The result half tells you which job the past form is doing."
+      "<b>must</b> has no step-back form. Say <i>would have to</i>: <i>If I lived further away, I’d have to get up at five.</i>"
     ],
     items: [
       { t: "mc", k: "m", q: "“If I had a bike, I’d ride to school.” What time is ‘had’ about?", o: ["Now. The past form shows it isn’t real.", "The past. She owned a bike before.", "The future. She is going to buy one.", "Always. She rides a bike to school every day."], h: "Look at the result: ’d ride. Is that past time?", w: "This is job 2 of the past form: distance from reality, not past time." },

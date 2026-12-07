@@ -104,7 +104,7 @@
   function twoQ() {
     return '<div class="scroll"><div class="dk-grid2"><div></div><div class="hd a">1&nbsp; Or UNREAL (it is not true)?</div><div class="hd r">1&nbsp; Is it REAL (it can happen)?</div>' +
       '<div class="q">2&nbsp; WHEN?<br><b>now or future</b></div><div class="cell a"><b>past tense</b><i>If I had a cat,<br>&nbsp;&nbsp;I would call her Mochi.</i><em>second</em></div><div class="cell r"><b>present tense</b><i>If it rains, we cancel practice.<br>If it rains, we will get wet.</i><em>zero · first</em></div>' +
-      '<div class="q">2&nbsp; WHEN?<br><b>past</b></div><div class="cell p"><b>past perfect (had + V3)</b><i>If I had set two alarms,<br>&nbsp;&nbsp;I wouldn’t have missed the bus.</i><em>third</em></div><div class="cell r"><b>past tense</b><i>If it rained, we stayed inside.</i><em>a real past habit</em></div></div></div>' +
+      '<div class="q">2&nbsp; WHEN?<br><b>past</b></div><div class="cell p"><b>past perfect (had + V3)</b><i>If I had set two alarms,<br>&nbsp;&nbsp;I wouldn’t have missed the bus.</i><em>third</em></div><div></div></div></div>' +
       '<p class="dk-mid"><span class="c">MIXED: half from each row</span> <span class="mute">The arrow from real to unreal is always <b>one step back</b>.</span></p><div class="dk-green">Unreal = the same time, one tense back.</div>';
   }
   function stairsTimeline() {

@@ -16,15 +16,6 @@
     'R-N-F': { chip: '1', name: 'First conditional · condition now, result later', pat: 'If + present, will + verb',
       i: ['If Bua ', 'is', ' on her way with the ice', ['now', 'right now', 'at the moment']], r: ['the desserts ', '{M} stay', ' cold', ['this afternoon', 'later', 'until closing time']],
       truth: 'Real: maybe she is on her way. No “but actually” line.' },
-    'R-P-P': { chip: '', name: 'Real past · what used to happen', pat: 'If + past simple, past simple',
-      i: ['If Bua ', 'brought', ' ice', ['at last year’s fairs', 'in those days', 'back then']], r: ['the desserts ', 'stayed', ' cold', ['all day', 'for hours', 'until the end']],
-      truth: 'Real: it really happened, again and again. The past forms here mean past time, so nothing steps back.' },
-    'R-P-N': { chip: '', name: 'Clue sentence · real past, result now', pat: 'If + past simple, present simple', c1: true,
-      i: ['If Bua ', 'brought', ' ice', ['this morning', 'earlier', 'at nine']], r: ['the desserts ', 'are', ' still cold', ['now', 'right now', 'at the moment']],
-      truth: 'Real: the speaker doesn’t know yet. Each half just uses the tense that is true.' },
-    'R-P-F': { chip: '', name: 'Clue sentence · real past, result later', pat: 'If + past simple, will + verb', c1: true,
-      i: ['If Bua ', 'brought', ' ice', ['this morning', 'earlier', 'at nine']], r: ['the desserts ', '{M} stay', ' cold', ['until three', 'this evening', 'all afternoon']],
-      truth: 'Real: the speaker doesn’t know yet, and predicts from the clue.' },
     'I-N-N': { chip: '2', name: 'Second conditional', pat: 'If + past simple, would + verb',
       i: ['If we ', 'had', ' ice', ['right now', 'at this moment', 'now']], r: ['the desserts ', '{M} be', ' cold', ['', 'at the moment', 'this minute']],
       truth: 'Hidden fact: we don’t have ice (now), so the desserts aren’t cold.' },
@@ -48,6 +39,7 @@
       truth: 'Hidden fact: we don’t have a cool box (always true), so the desserts didn’t stay cold (then).' }
   };
   var BLOCK = {
+    'R-P-P': 'Not on this map: a real cause in the past is not one of the conditional types.', 'R-P-N': 'Not on this map: a real cause in the past is not one of the conditional types.', 'R-P-F': 'Not on this map: a real cause in the past is not one of the conditional types.',
     'R-N-P': 'A real result can’t come before its cause.', 'R-F-N': 'A real result can’t come before its cause.', 'R-F-P': 'A real result can’t come before its cause.',
     'I-F-P': 'Not on this map: a future condition with a past result is very rare.', 'I-F-N': 'Not on this map: a future condition with a present result is very rare.'
   };
@@ -63,7 +55,6 @@
     ['This morning Bua didn’t bring ice. The desserts are warm NOW. Imagine the opposite.', 'I-P-N'],
     ['The girls have no cool box (always true). Yesterday the desserts went warm. Imagine the opposite.', 'I-N-P'],
     ['Bua almost never brings ice. Tomorrow? Just imagine it.', 'I-F-F'],
-    ['You don’t know whether Bua brought ice this morning. If she did, what is true now?', 'R-P-N'],
     ['There is no ice right now, and you are sorry about it. Start with “I wish”.', 'W-N'],
     ['Yesterday Bua didn’t bring ice. Say your regret, starting with “If only”.', 'O-P']
   ];
@@ -172,18 +163,19 @@
   function whyNot(i, r) {
     if (i === '2' && (r === 'would' || r === 'wouldhave')) return 'A present if-verb says REAL, but would says UNREAL. The two halves must agree.';
     if (i === '2' && r === 'past') return 'A real result can’t come before its cause.';
+    if (i === '1' && (r === 'pres' || r === 'past' || r === 'will')) return 'On this map a past simple if-verb means UNREAL, so the result needs would, could or might.';
     if (i === '0') return 'Past perfect after if means an unreal past, so the result needs would, could or might.';
     return 'That pair of forms is not on the map.';
   }
-  /* meaning → tense: T.Chris's decision tree, grown to every allowed path (13 leaves), with the path for this sentence lit */
-  var TG = [['R', 'P', ['P', 'N', 'F']], ['R', 'N', ['N', 'F']], ['R', 'F', ['F']], ['I', 'P', ['P', 'N', 'F']], ['I', 'N', ['N', 'F', 'P']], ['I', 'F', ['F']]];
+  /* meaning → tense: T.Chris's decision tree, grown to every allowed path (10 leaves), with the path for this sentence lit */
+  var TG = [['R', 'N', ['N', 'F']], ['R', 'F', ['F']], ['I', 'P', ['P', 'N', 'F']], ['I', 'N', ['N', 'F', 'P']], ['I', 'F', ['F']]];
   var LEAFNAME = { '0': '0', '1': '1st', '2': '2nd', '3': '3rd', 'm32': 'Mixed 3/2', 'm23': 'Mixed 2/3' };
   var TREE = (function () { /* fixed layout */
-    var y = 16, rows = [], prev = '';
+    var y = 30, rows = [], prev = '';
     TG.forEach(function (g) { if (prev && prev !== g[0]) y += 22; else if (prev) y += 8; prev = g[0];
       var r = { re: g[0], it: g[1], leaves: g[2].map(function (rt) { var o = { rt: rt, y: y, k: g[0] + '-' + g[1] + '-' + rt }; y += 27; return o; }) };
       r.y = (r.leaves[0].y + r.leaves[r.leaves.length - 1].y) / 2; rows.push(r); });
-    return { rows: rows, h: y + 2, mid: (rows[2].leaves[0].y + rows[3].leaves[0].y) / 2 };
+    var nR = rows.filter(function (r) { return r.re === 'R'; }).length; return { rows: rows, h: y + 2, nR: nR, mid: (rows[nR - 1].leaves[rows[nR - 1].leaves.length - 1].y + rows[nR].leaves[0].y) / 2 };
   })();
   function tree(s, d) {
     var pc = COL[d.col], T = TREE, o = '<svg viewBox="0 0 400 ' + T.h + '" role="img" aria-label="Decision tree: from meaning to conditional number, every allowed path"><g font-family="Nunito" font-weight="800">';
@@ -194,12 +186,12 @@
       var e1 = ln('M36 ' + T.mid + ' V' + r.y + ' H96', onC); if (onC) late += e1; else o += e1;
       r.leaves.forEach(function (l) { var on = onC && s.rt === l.rt, ro = ROUTES[l.k], e2 = ln('M196 ' + r.y + ' H210 V' + l.y + ' H224', on); if (on) late += e2; else o += e2;
         var res = l.k === 'R-N-N' ? 'always · certain' : r.re === 'R' && l.rt === 'F' ? 'later · uncertain' : 'result ' + { P: 'past', N: 'now', F: 'later' }[l.rt];
-        var nm = ro.chip ? LEAFNAME[ro.chip] : l.rt === 'P' ? 'Real past' : 'Clue';
+        var nm = LEAFNAME[ro.chip];
         nodes += '<g class="tm-br tm-leaf" data-key="' + l.k + '" style="cursor:pointer"><rect x="224" y="' + (l.y - 11.5) + '" width="174" height="23" rx="11.5" fill="' + (on ? pc : 'var(--card)') + '" stroke="' + (on ? pc : 'var(--line)') + '" stroke-width="2"/><text x="234" y="' + (l.y + 4) + '" font-size="10.5" fill="' + (on ? 'var(--card)' : 'var(--mute)') + '">' + res + '</text><text x="390" y="' + (l.y + 4.5) + '" text-anchor="end" font-family="Baloo 2" font-size="12.5" fill="' + (on ? 'var(--card)' : 'var(--ink)') + '">' + nm + '</text></g>'; });
       nodes += '<g class="tm-br" data-key="' + ck + '" style="cursor:pointer"><rect x="96" y="' + (r.y - 12) + '" width="100" height="24" rx="12" fill="' + (onC ? 'var(--card)' : 'var(--soft)') + '" stroke="' + (onC ? pc : 'var(--line)') + '" stroke-width="' + (onC ? 3 : 1.5) + '"/><text x="146" y="' + (r.y + 4) + '" text-anchor="middle" font-size="10.5" fill="' + (onC ? 'var(--ink)' : 'var(--mute)') + '">Cause: ' + { P: 'past', N: 'now/always', F: 'future' }[r.it] + '</text></g>';
     });
     o += late + nodes;
-    [['R', 'Yes · real', T.rows[1].y, d.im ? 'R-F-F' : d.k], ['I', 'No · unreal', T.rows[4].y, d.im ? d.k : 'I-N-N']].forEach(function (b) { var on = s.re === b[0];
+    [['R', 'Yes · real', T.rows[0].y, d.im ? 'R-F-F' : d.k], ['I', 'No · unreal', T.rows[T.nR + 1].y, d.im ? d.k : 'I-N-N']].forEach(function (b) { var on = s.re === b[0];
       o += '<g class="tm-br" data-key="' + b[3] + '" style="cursor:pointer"><rect x="4" y="' + (b[2] - 36) + '" width="76" height="22" rx="11" fill="' + (on ? pc : 'var(--card)') + '" stroke="' + (on ? pc : 'var(--line)') + '" stroke-width="1.5"/><text x="42" y="' + (b[2] - 21) + '" text-anchor="middle" font-size="11" fill="' + (on ? 'var(--card)' : 'var(--mute)') + '">' + b[1] + '</text></g>'; });
     o += '<rect x="4" y="' + (T.mid - 17) + '" width="64" height="34" rx="15" fill="var(--card)" stroke="' + pc + '" stroke-width="3"/><text x="36" y="' + (T.mid + 5.5) + '" text-anchor="middle" font-family="Baloo 2" font-size="16" fill="var(--ink)">Real?</text>';
     return o + '</g></svg>';
@@ -303,6 +295,7 @@
       if (CANON[start]) setKey(CANON[start]);
       function tryMove(n) { /* n = partial state; refuse blocked routes with a reason */
         var t = { re: n.re || s.re, it: n.it || s.it, rt: n.rt || s.rt }, k = t.re + '-' + t.it + '-' + t.rt;
+        if (!ROUTES[k] && n.re === 'R' && t.it === 'P') { t.it = 'N'; t.rt = ROUTES['R-N-' + t.rt] ? t.rt : 'F'; k = t.re + '-' + t.it + '-' + t.rt; msg = 'The cause moved to now: a real cause in the past is not on this map.'; s.re = t.re; s.it = t.it; s.rt = t.rt; s.im = 0; s.rm = 0; H.sfx('tap'); return draw(); }
         if (!ROUTES[k]) {
           /* when reality or the IF time changes, keep going by moving the RESULT to the nearest allowed time */
           var alt = (n.rt ? [] : [t.it, 'F', 'N', 'P']).filter(function (r) { return ROUTES[t.re + '-' + t.it + '-' + r]; })[0];
@@ -313,7 +306,7 @@
       }
       function draw() {
         var d = derive(s), seg = function (name, cur, opts) { return '<div class="seg" data-seg="' + name + '">' + opts.map(function (o) { return '<button class="' + (o[0] === cur ? 'on' : '') + (o[2] ? ' lock' : '') + '" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>'; };
-        var times = function (which) { return ['P', 'N', 'F'].map(function (t) { var k = which === 'it' ? null : s.re + '-' + s.it + '-' + t; return [t, TNAME[t] + (k && !ROUTES[k] ? ' 🔒' : ''), k && !ROUTES[k]]; }); };
+        var times = function (which) { return ['P', 'N', 'F'].map(function (t) { var k = which === 'it' ? (s.re === 'R' && t === 'P' ? 'R-P-P' : null) : s.re + '-' + s.it + '-' + t; return [t, TNAME[t] + (k && !ROUTES[k] ? ' 🔒' : ''), k && !ROUTES[k]]; }); };
         var o = H.back('#/lab', 'Workshop') + '<div class="card tm"><div class="eyebrow">Numbers · tenses · real or unreal · time markers</div><h1>🗺️ Time-Shift Board</h1>' +
           '<div class="tm-dir" role="group" aria-label="Direction"><button class="' + (dir === 'M' ? 'on' : '') + '" data-dir="M"><b>Meaning → tense</b><small>I’m writing: I know what I mean</small></button><button class="' + (dir === 'T' ? 'on' : '') + '" data-dir="T"><b>Tense → meaning</b><small>I’m reading: I see the verbs</small></button></div>' +
           '<p>' + (dir === 'M' ? 'Answer the questions about your <b>meaning</b>. The tree gives the number, and the board shows the tenses to write.' : 'Choose the <b>verb forms</b> you can see. The board shows the number, and the time and reality they mean.') + '</p>';
@@ -326,7 +319,7 @@
             '<div class="viz">' + wishTree(s, d) + '<div class="cap"><b>I wish</b> and <b>If only</b> mark an unreal situation, just as <b>if</b> does in the second and third conditionals. The verb takes the same step back. <b>If only</b> is stronger.</div></div>' +
             (dir === 'T' ? '<div class="tm-means"><b>This form means:</b> <span class="pill">UNREAL</span><span class="pill">about: ' + { P: 'the past', N: 'now', F: 'the future' }[s.it] + '</span></div>' : '');
         } else if (dir === 'M') {
-          o += '<div class="tm-ctl">' + starter + '</div><div class="viz">' + tree(s, d) + '<div class="cap">Three questions: real or unreal, when the cause is, when the result is. Tap any box. Every allowed path is here; a time that is missing is not possible.</div></div>' +
+          o += '<div class="tm-ctl">' + starter + '</div><div class="viz">' + tree(s, d) + '<div class="cap">Three questions: real or unreal, when the cause is, when the result is. Tap any box. Every allowed path is here; a time that is missing is not on this map.</div></div>' +
             '<div class="tm-ctl"><b>Real?</b>' + seg('re', s.re, [['R', 'Real'], ['I', 'Unreal']]) +
             '<b>Cause (IF): when?</b>' + seg('it', s.it, times('it')) + '<b>Result: when?</b>' + seg('rt', s.rt, times('rt')) + modal + '</div>';
         } else {
@@ -344,7 +337,7 @@
           '<div class="truthbox" style="margin-top:10px">' + H.esc(d.truth) + '</div>' +
           '<div class="viz">' + board(s, d, pin) + '<div class="cap">Tap a token to change its <u class="tmk">time marker</u>. ' + (d.wish ? '' : 'Tap <b>+</b> to move the RESULT. ') + 'The <b>' + (d.wish ? 'WISH' : 'IF') + '</b> verb steps back by sliding one stop left. The <b>RESULT</b> steps back inside its modal (will → would).</div></div>' +
           '<div class="pager"><button class="btn sec" id="tm-pin">' + (pin ? '📌 Unpin' : '📌 Pin to compare') + '</button><button class="btn sec" id="tm-mis">🎯 Missions</button></div>' +
-          '<div class="row" style="margin-top:8px"><small>Try a pair:</small><button class="btn sec sm" data-pair="R-F-F|I-F-F">1 ↔ 2</button><button class="btn sec sm" data-pair="I-P-P|I-P-N">3 ↔ Mixed 3/2</button><button class="btn sec sm" data-pair="I-N-N|I-P-P">2 ↔ 3</button><button class="btn sec sm" data-pair="R-P-P|I-F-F">Real past ↔ 2</button><button class="btn sec sm" data-pair="I-N-N|W-N">2 ↔ I wish</button><button class="btn sec sm" data-pair="I-P-P|O-P">3 ↔ If only</button></div>' +
+          '<div class="row" style="margin-top:8px"><small>Try a pair:</small><button class="btn sec sm" data-pair="R-F-F|I-F-F">1 ↔ 2</button><button class="btn sec sm" data-pair="I-P-P|I-P-N">3 ↔ Mixed 3/2</button><button class="btn sec sm" data-pair="I-N-N|I-P-P">2 ↔ 3</button><button class="btn sec sm" data-pair="I-N-N|W-N">2 ↔ I wish</button><button class="btn sec sm" data-pair="I-P-P|O-P">3 ↔ If only</button></div>' +
           '<details class="tm-grid"><summary>T.Chris’s tense grid for this sentence</summary><div class="viz">' + grid(d, d.ro.chip) + '<div class="cap">Tense of the IF half → modal band → shape of the RESULT half.</div></div></details></div>';
         app.innerHTML = o;
         var $$ = function (q) { return Array.prototype.slice.call(app.querySelectorAll(q)); };

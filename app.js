@@ -396,17 +396,20 @@
   R.tmap = function (k) { setNav('lab'); S.usedMap = 1; save(); window.TenseMap.run(app, { back: back, fmt: fmt, esc: esc, sfx: sfx, xp: function (n, key) { xpOnce('tm:' + key, n, 0); } }, k); };
   var TMK = { L1: '0', L2: '1', L4: '2', L5: '2', L7: '3', L9: 'm32' };
   R.dials = function () {
-    setNav('lab'); S.usedDials = 1; save(); var ev = 0, t = 'future', re = 'real';
+    setNav('lab'); S.usedDials = 1; save(); var ev = 0, t = 'future', re = 'real', note = '';
     function draw() {
       var d = window.DIALS[ev], c = d.cells[t + '-' + (re === 'real' ? 'real' : 'imag')], dk = re === 'real' ? (t === 'now' ? '0' : t === 'future' ? '1' : '') : (t === 'past' ? '3' : '2');
       var seg = function (name, cur, opts) { return '<div class="seg" data-seg="' + name + '">' + opts.map(function (o) { return '<button class="' + (o[0] === cur ? 'on' : '') + '" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>'; };
-      app.innerHTML = back('#/lab', 'Workshop') + '<div class="card"><div class="eyebrow">Two questions place every conditional</div><h1>🎛️ Two Questions Machine</h1><p>One event, six sentences. Change the two answers and watch the verbs step back.</p>' +
-        '<div class="dialrow"><b>1 Real?</b>' + seg('re', re, [['real', 'Real (it can happen)'], ['imag', 'Unreal (it is not true)']]) + '<b>2 When?</b>' + seg('t', t, [['past', 'Past'], ['now', 'Now / always'], ['future', 'Future']]) + '</div>' +
+      app.innerHTML = back('#/lab', 'Workshop') + '<div class="card"><div class="eyebrow">Two questions place every conditional</div><h1>🎛️ Two Questions Machine</h1><p>One event, five sentences. Change the two answers and watch the verbs step back.</p>' +
+        '<div class="dialrow"><b>1 Real?</b>' + seg('re', re, [['real', 'Real (it can happen)'], ['imag', 'Unreal (it is not true)']]) + '<b>2 When?</b>' + seg('t', t, [['past', re === 'real' ? 'Past 🔒' : 'Past'], ['now', 'Now / always'], ['future', 'Future']]) + '</div>' + (note ? '<p class="tm-msg">' + esc(note) + '</p>' : '') +
         '<div class="sentence">' + fmt(c[0]) + '</div><div class="row"><span class="pill">' + c[2] + '</span><span class="pill">' + (c[3] === 0 ? 'no step back' : c[3] === 1 ? 'one step back' : 'two steps back') + '</span></div>' +
         '<div class="truthbox" style="margin-top:10px">' + esc(c[1]) + '</div>' + (dk ? '<div class="row">' + window.DECK.badge(dk, 1) + '<b>' + window.DECK.TYPES[dk].title + '</b></div>' + window.DECK.tiles(dk) + window.DECK.timeline(dk) : '') +
         '<div class="pager"><small>Event: ' + esc(d.name) + '</small><a class="btn sec" href="#/tmap">🗺️ Time-Shift Board</a><button class="btn sec" id="nx">Another event ↻</button></div></div>';
-      $$('[data-seg] button').forEach(function (b) { b.onclick = function () { var n = b.parentNode.getAttribute('data-seg'); if (n === 't') t = b.getAttribute('data-v'); else re = b.getAttribute('data-v'); sfx('tap'); draw(); }; });
-      $('#nx').onclick = function () { ev = (ev + 1) % window.DIALS.length; draw(); };
+      $$('[data-seg] button').forEach(function (b) { b.onclick = function () { var n = b.parentNode.getAttribute('data-seg'), v = b.getAttribute('data-v'); note = '';
+        if (n === 't') { if (re === 'real' && v === 'past') { note = 'Real + past is not one of the numbered types (0 to 3). The past row here is the unreal past: choose Unreal.'; sfx('bad'); return draw(); } t = v; }
+        else { re = v; if (re === 'real' && t === 'past') { t = 'now'; note = 'Moved to Now: real + past is not one of the numbered types (0 to 3).'; } }
+        sfx('tap'); draw(); }; });
+      $('#nx').onclick = function () { ev = (ev + 1) % window.DIALS.length; note = ''; draw(); };
     }
     draw();
   };
